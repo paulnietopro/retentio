@@ -1,0 +1,2471 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retentio - Lutter contre le décrochage scolaire</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --success: #16a34a;
+      --success-hover: #15803d;
+      --bg-main: #f8fafc;
+      --surface: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 10px;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 24px;
+    }
+
+    .container { max-width: 1200px; margin: 0 auto; }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+      gap: 16px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.025em;
+    }
+
+    header p { color: var(--text-muted); font-size: 0.95rem; margin-top: 4px; }
+
+    .header-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      padding: 12px 18px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover { color: var(--primary); }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      font-weight: 600;
+    }
+
+    .subnav-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: var(--radius);
+      width: fit-content;
+    }
+
+    .subtab-btn {
+      background: none;
+      border: none;
+      padding: 8px 16px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-radius: calc(var(--radius) - 4px);
+      transition: all 0.2s ease;
+    }
+
+    .subtab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .tab-content, .subtab-content { display: none; }
+    .tab-content.active, .subtab-content.active {
+      display: block;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+
+    .card-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 8px; }
+    .card-subtitle { font-size: 0.875rem; color: var(--text-muted); margin-bottom: 16px; }
+
+    textarea {
+      width: 100%;
+      height: 120px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) - 2px);
+      background-color: #f1f5f9;
+      color: var(--text-main);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus { border-color: var(--primary); }
+
+    input[type="text"], input[type="number"], select {
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) - 2px);
+      outline: none;
+      background-color: var(--surface);
+      color: var(--text-main);
+    }
+
+    input:disabled {
+      background-color: #f1f5f9;
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .btn-group { display: flex; gap: 12px; }
+
+    .btn {
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border-radius: calc(var(--radius) - 2px);
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background-color: var(--primary); color: white; }
+    .btn-primary:hover { background-color: var(--primary-hover); }
+    .btn-success { background-color: var(--success); color: white; }
+    .btn-success:hover { background-color: var(--success-hover); }
+    .btn-secondary { background-color: #e2e8f0; color: var(--text-main); }
+    .btn-secondary:hover { background-color: #cbd5e1; }
+
+    .progress-bar-container {
+      width: 100%;
+      background-color: var(--border);
+      border-radius: 4px;
+      height: 8px;
+      margin-top: 12px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background-color: var(--primary);
+      transition: width 0.1s ease;
+    }
+
+    .views-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    .view-card-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .view-card-btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+    }
+
+    .view-card-btn h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .view-card-btn p { font-size: 0.85rem; color: var(--text-muted); }
+
+    .virtual-table-wrapper {
+      position: relative;
+      height: 400px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: calc(var(--radius) - 2px);
+    }
+
+    .virtual-phantom {
+      position: absolute;
+      left: 0; top: 0; right: 0;
+      z-index: -1;
+    }
+
+    .virtual-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+      position: absolute;
+      top: 0; left: 0;
+    }
+
+    th {
+      background-color: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      user-select: none;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      cursor: pointer;
+    }
+
+    th:hover { color: var(--primary); background-color: #f1f5f9; }
+
+    td { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+
+    tr:hover td { background-color: #f8fafc; }
+    tr.row-sorti { opacity: 0.55; background-color: #f1f5f9; }
+    
+    tr.clickable-row { cursor: pointer; }
+    tr.clickable-row:hover td { background-color: #dbeafe !important; }
+    
+    tr.row-boursier td { background-color: #fef9c3 !important; }
+    tr.row-boursier:hover td { background-color: #fef08a !important; }
+
+    .badge-count {
+      display: inline-block;
+      background-color: #eff6ff;
+      color: var(--primary);
+      font-weight: 600;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+    }
+
+    .badge-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      background-color: #f1f5f9;
+      color: var(--text-muted);
+    }
+
+    .badge-redoublement {
+      background-color: #fef2f2;
+      color: #991b1b;
+      font-weight: bold;
+      margin-left: 6px;
+      border: 1px solid #fecaca;
+    }
+
+    .badge-bourse { background-color: #f0fdf4; color: #166534; font-weight: 600; }
+    .badge-sorti { background-color: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+
+    .classes-filter-container {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin: 12px 0 20px 0;
+    }
+    .classes-header-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .classes-pills-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .class-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+    .class-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .class-pill input[type="checkbox"] { cursor: pointer; accent-color: var(--primary); }
+    .class-pill.checked { background: #eff6ff; border-color: var(--primary); color: var(--primary); font-weight: 600; }
+
+    .range-container {
+      background: #f1f5f9;
+      padding: 16px;
+      border-radius: var(--radius);
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .range-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .slider-wrapper { position: relative; height: 30px; display: flex; align-items: center; }
+    .slider-track { position: absolute; height: 6px; width: 100%; background: #cbd5e1; border-radius: 3px; }
+    .slider-range { position: absolute; height: 6px; background: var(--primary); border-radius: 3px; }
+
+    input[type="range"] {
+      position: absolute;
+      width: 100%;
+      height: 6px;
+      background: none;
+      pointer-events: none;
+      -webkit-appearance: none;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      pointer-events: auto;
+      -webkit-appearance: none;
+      cursor: pointer;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(2px);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .modal-overlay.active { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 24px;
+      width: 95%;
+      max-width: 1050px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+      border: 1px solid var(--border);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-title { font-size: 1.2rem; font-weight: 600; }
+    .btn-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
+    .empty-state { text-align: center; padding: 32px; color: var(--text-muted); }
+
+    .file-drop-area {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      text-align: center;
+      background: #f8fafc;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .file-drop-area:hover { border-color: var(--primary); background-color: #eff6ff; }
+    input[type="file"] { display: none; }
+
+    /* Styles recherche individuelle */
+    .search-autocomplete-container {
+      position: relative;
+      width: 100%;
+      max-width: 500px;
+      margin-bottom: 16px;
+    }
+    .search-suggestions-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0 0 calc(var(--radius) - 2px) calc(var(--radius) - 2px);
+      box-shadow: var(--shadow);
+      max-height: 250px;
+      overflow-y: auto;
+      z-index: 50;
+      display: none;
+    }
+    .search-suggestion-item {
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .search-suggestion-item:hover {
+      background-color: #f8fafc;
+      color: var(--primary);
+    }
+    .eleve-fiche-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .fiche-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .fiche-box h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .fiche-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.875rem;
+      margin-bottom: 6px;
+    }
+
+    /* Styles Notice & Conseils */
+    .notice-section {
+      margin-bottom: 24px;
+    }
+    .notice-section h3 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+    .notice-section p {
+      color: var(--text-main);
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+    .notice-section ul {
+      margin-left: 20px;
+      color: var(--text-main);
+      font-size: 0.95rem;
+      margin-bottom: 12px;
+    }
+    .notice-section li {
+      margin-bottom: 4px;
+    }
+    .legal-notice {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1>Retentio - Lutter contre le décrochage scolaire</h1>
+        <p>Application d'aide aux personnels d'encadrement et d'éducation d'un EPLE pour lutter contre le décrochage scolaire</p>
+      </div>
+
+      <div class="header-actions">
+        <div class="btn-group">
+          <button class="btn btn-success" onclick="sauvegarderSession()">💾 Sauvegarder</button>
+          <button class="btn btn-success" onclick="document.getElementById('fileSessionInput').click()">📂 Charger</button>
+          <input type="file" id="fileSessionInput" accept=".json" onchange="chargerSession(event)">
+        </div>
+        
+        <button class="btn btn-secondary" style="width: 100%; justify-content: center;" onclick="ouvrirModalParametres()">
+          ⚙️ Paramètres <span id="badgeAnneeEnCours" style="font-size:0.75rem; background:var(--primary); color:white; padding:2px 6px; border-radius:10px; margin-left:4px;">2026-2027</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('notice', event)">📖 Notice & Conseils</button>
+      <button class="tab-btn" onclick="switchTab('eleves', event)">👥 Liste des élèves</button>
+      <button class="tab-btn" onclick="switchTab('indicateurs', event)">🎯 Indicateurs</button>
+      <button class="tab-btn" onclick="switchTab('analyse', event)">📊 Analyse</button>
+      <button class="tab-btn" onclick="switchTab('recherche', event)">🔍 Recherche individuelle</button>
+    </nav>
+
+    <!-- ONGLET 0: Notice & Conseils -->
+    <section id="tab-notice" class="tab-content active">
+      <div class="card">
+        <div class="card-title">Notice d'utilisation et recommandations méthodologiques</div>
+        <div class="card-subtitle">Guide d'accompagnement pour l'exploitation optimale de l'outil Retentio au sein de votre EPLE.</div>
+
+        <div class="notice-section">
+          <h3>1. Paramétrage initial</h3>
+          <p>Avant d'importer vos données, veillez à sélectionner l'année scolaire de référence en cours dans le menu <b>Paramètres</b> accessible depuis l'en-tête de l'application.</p>
+        </div>
+
+        <div class="notice-section">
+          <h3>2. Importation de la liste des élèves</h3>
+          <p>Dans l'onglet <b>Liste des élèves</b>, collez votre export au format CSV issu de Pronote en suivant l'arborescence :</p>
+          <p><code>Ressources > Élèves > Dossiers élèves > Clé à molette</code></p>
+          <p>Sélectionnez et ordonnez les colonnes de la manière suivante :</p>
+          <ul>
+            <li>Nom</li>
+            <li>Prénom</li>
+            <li>Né(e) le</li>
+            <li>Sexe</li>
+            <li>Classe</li>
+            <li>Redoublant</li>
+            <li>Bourses</li>
+            <li>Date de sortie</li>
+          </ul>
+          <p>Validez l'affichage, puis copiez les données dans le presse-papiers (format CSV) avant de les coller dans la zone dédiée de l'application.</p>
+        </div>
+
+        <div class="notice-section">
+          <h3>3. Importation des indicateurs (Assiduité, Résultats scolaires et Discipline)</h3>
+          <p>Pour chaque sous-onglet de la section <b>Indicateurs</b>, procédez aux extractions depuis Pronote :</p>
+          <ul>
+            <li><b>Absences et retards :</b> <code>Absences > Visualisation des absences et retards > Liste des absences et retards</code>. Sélectionnez la période souhaitée puis, via la clé à molette, affichez dans l'ordre : <i>A ou R, Nom, Classe, Créneau, Date, H. Cours, Matière, Calculées, Justifiée, Santé</i>. Copiez et collez le CSV.</li>
+            <li><b>Résultats :</b> <code>Notes > Relevé de notes > Consultation</code>. Choisissez l'option <i>« Tous les devoirs »</i>, puis accédez à <code>Imports/Exports > TXT/CSV/XML > Exporter un fichier texte</code> (Type de données : <i>Notes par devoir</i>). Via la clé à molette, sélectionnez les colonnes : <i>Élève - Nom, Élève - Prénom, Matière, Date, Commentaire, Barème de notation, Moyenne, Médiane, Note</i>. Exportez au format CSV et versez le fichier dans l'application.</li>
+            <li><b>Punitions :</b> <code>Discipline > Punitions > Saisir des punitions</code>. Via la clé à molette, configurez l'affichage sur : <i>Nom, Classe, Nombre total de punitions de l'élève</i>. Collez le CSV correspondant.</li>
+          </ul>
+        </div>
+
+        <div class="notice-section">
+          <h3>4. Analyse globale et veille au décrochage</h3>
+          <p>L'onglet <b>Analyse</b> est conçu pour structurer le repérage des élèves fragilisés au sein de l'établissement :</p>
+          <ul>
+            <li><b>Filtrage par classe et volume :</b> Vous pouvez sélectionner une ou plusieurs classes et définir un seuil d'élèves prioritaires, ou cocher l'option <i>« Tous les élèves de l'établissement »</i> pour couvrir l'ensemble des effectifs actifs.</li>
+            <li><b>Vues d'analyse croisées :</b> L'outil propose deux prismes complémentaires — la <i>Vue Absences & Retards</i> et la <i>Vue Résultats</i>. Le postulat méthodologique repose sur le fait que le suivi des absences ne suffit pas : croiser l'absentéisme avec les résultats scolaires est indispensable pour identifier les signaux faibles.</li>
+            <li><b>Curseur temporel :</b> Un curseur interactif permet d'ajuster dynamiquement l'analyse sur la période de votre choix.</li>
+            <li><b>Indicateurs et Statuts :</b> 
+              <ul>
+                <li>Dans la vue des absences, le volume s'exprime en demi-journées, complété entre parenthèses par le nombre d'heures d'enseignement manquées. Un clic sur un élève affiche le détail chronologique.</li>
+                <li>Dans la vue des résultats, l'analyse intègre la moyenne sur la période, le taux de réussite (pourcentage de notes supérieures ou égales à 10/20) et la tendance (calculée par régression linéaire sur le nuage de points notes/dates).</li>
+                <li>La colonne <i>Statut</i> attribue un niveau d'alerte (<i>Critique, Vigilance, Suivi, Progrès</i>) fondé sur ces dynamiques croisées, tout en signalant distinctement les élèves boursiers et redoublants.</li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+
+        <div class="notice-section">
+          <h3>5. Recherche individuelle et accompagnement pédagogique</h3>
+          <p>L'onglet <b>Recherche individuelle</b> offre une synthèse holistique du parcours de l'élève en croisant l'absentéisme, les résultats scolaires et la discipline, filtrable par période grâce au curseur temporel dédié. Cet outil constitue un support d'aide à la décision précieux pour les équipes pédagogiques lors des bilans de vie de classe, des commissions éducatives ou des entretiens avec les familles.</p>
+        </div>
+
+        <div class="legal-notice">
+          © 2026 Retentio. Tous droits réservés.<br>
+          Cet outil est mis à disposition gratuitement pour un usage strictement personnel, éducatif et non commercial. Toute exploitation commercialisée, revente, ou intégration dans une offre payante est formellement interdite sans l'accord préalable écrit de l'auteur.
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 1: Liste des Élèves -->
+    <section id="tab-eleves" class="tab-content">
+      <div class="card">
+        <div class="card-title">Importer la liste des élèves</div>
+        <div class="card-subtitle">
+          Collez votre export CSV au format : <code>Nom;Prénom;Né(e) le;Sexe;Classe;Redoublement;Bourses;Date de sortie</code>
+        </div>
+        
+        <textarea id="csvInput" placeholder="Nom;Prénom;Né(e) le;Sexe;Classe;Redoublement;Bourses;Date de sortie&#10;DUPONT;Lucas;14/05/2010;M;3EME 1;R;BOURSE NATIONALE;&#10;BENALI;Yasmine;22/11/2009;F;3EME 2;;BOURSE NATIONALE;15/01/2026&#10;MARTIN;Thomas;03/01/2010;M;3EME 1;;;"></textarea>
+        
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="chargerEleves()">Importer les élèves</button>
+          <button class="btn btn-secondary" onclick="viderSaisie('csvInput')">Effacer</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+          <div class="card-title" style="margin: 0;">Élèves enregistrés</div>
+          <span class="badge-count" id="totalEleves">0 élève</span>
+        </div>
+
+        <div class="virtual-table-wrapper" id="wrapperEleves" onscroll="rendreVirtualTable('eleves')">
+          <div class="virtual-phantom" id="phantomEleves"></div>
+          <table class="virtual-table">
+            <thead>
+              <tr>
+                <th style="width: 40px;">#</th>
+                <th onclick="trierTableauPrincipal('eleves', 'nom')">Nom ↕</th>
+                <th onclick="trierTableauPrincipal('eleves', 'prenom')">Prénom ↕</th>
+                <th onclick="trierTableauPrincipal('eleves', 'dateNaissance')">Âge ↕</th>
+                <th onclick="trierTableauPrincipal('eleves', 'sexe')">Sexe ↕</th>
+                <th onclick="trierTableauPrincipal('eleves', 'classe')">Classe ↕</th>
+                <th onclick="trierTableauPrincipal('eleves', 'redoublement')">Redoub. ↕</th>
+                <th onclick="trierTableauPrincipal('eleves', 'bourses')">Bourses ↕</th>
+                <th onclick="trierTableauPrincipal('eleves', 'dateSortie')">Sortie ↕</th>
+              </tr>
+            </thead>
+            <tbody id="tableElevesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 2: Indicateurs -->
+    <section id="tab-indicateurs" class="tab-content">
+      <div class="subnav-tabs">
+        <button class="subtab-btn active" onclick="switchSubTab('absences', event)">⏱️ Absences et retards</button>
+        <button class="subtab-btn" onclick="switchSubTab('resultats', event)">📈 Résultats</button>
+        <button class="subtab-btn" onclick="switchSubTab('punitions', event)">⚠️ Punitions</button>
+      </div>
+
+      <!-- SOUS-ONGLET 2.1: Absences et retards -->
+      <div id="subtab-absences" class="subtab-content active">
+        <div class="card">
+          <div class="card-title">Importer Absences et Retards</div>
+          <div class="card-subtitle">Format attendu : <code>Nature;Nom;Classe;Créneau;Date;H. Cours;Matière;Nb. demi-journée;Justificatif;Santé</code></div>
+          <textarea id="csvAbsencesInput" placeholder="Nature;Nom;Classe;Créneau;Date;H. Cours;Matière;Nb. demi-journée;Justificatif;Santé&#10;Absence;DUPONT Lucas;3EME 1;M1;le 18/09/25 de 09h00 à 18h00;1.5;HISTOIRE-GEO;0;NON;"></textarea>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="chargerAbsences()">Charger les données</button>
+            <button class="btn btn-secondary" onclick="viderSaisie('csvAbsencesInput')">Effacer</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <div class="card-title" style="margin: 0;">Événements d'absences et retards enregistrés <span id="titreNbAbsences" style="font-weight: 500; color: var(--text-muted);">(0)</span></div>
+            <span class="badge-count" id="totalAbsences">0 entrée</span>
+          </div>
+
+          <div class="virtual-table-wrapper" id="wrapperAbsences" onscroll="rendreVirtualTable('absences')">
+            <div class="virtual-phantom" id="phantomAbsences"></div>
+            <table class="virtual-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px;">#</th>
+                  <th onclick="trierTableauPrincipal('absences', 'nature')">Nature ↕</th>
+                  <th onclick="trierTableauPrincipal('absences', 'nomPrenom')">Nom Prénom ↕</th>
+                  <th onclick="trierTableauPrincipal('absences', 'classe')">Classe ↕</th>
+                  <th onclick="trierTableauPrincipal('absences', 'date')">Date ↕</th>
+                  <th onclick="trierTableauPrincipal('absences', 'hCours')">H. Cours ↕</th>
+                  <th onclick="trierTableauPrincipal('absences', 'matiere')">Matière ↕</th>
+                  <th onclick="trierTableauPrincipal('absences', 'nbDemiJournee')">Nb. demi-j. ↕</th>
+                  <th onclick="trierTableauPrincipal('absences', 'justificatif')">Justificatif ↕</th>
+                  <th onclick="trierTableauPrincipal('absences', 'sante')">Santé ↕</th>
+                </tr>
+              </thead>
+              <tbody id="tableAbsencesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOUS-ONGLET 2.2: Résultats -->
+      <div id="subtab-resultats" class="subtab-content">
+        <div class="card">
+          <div class="card-title">Charger le fichier des Résultats (Supporte 100 000+ lignes)</div>
+          <div class="card-subtitle">Format attendu : <code>NOM	PRENOM	MATIERE	DATE	COMMENT	SUR	MOYENNE	MEDIANE	NOTE</code></div>
+
+          <div class="file-drop-area" onclick="document.getElementById('fileResultatsInput').click()">
+            <p style="font-size: 1.5rem; margin-bottom: 8px;">📄</p>
+            <p style="font-weight: 600;" id="labelFichierResultats">Cliquez ici pour choisir votre fichier CSV</p>
+            <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Formats acceptés : .csv, .txt</p>
+          </div>
+          <input type="file" id="fileResultatsInput" accept=".csv, .txt" onchange="surSelectionFichierResultats(event)">
+
+          <div class="progress-bar-container" id="progressBarContainer">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+
+          <div class="btn-group" style="margin-top: 16px;">
+            <button class="btn btn-primary" id="btnValiderResultats" onclick="chargerFichierResultatsOptimise()" disabled>Charger et analyser les résultats</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <div class="card-title" style="margin: 0;">Résultats extraits <span id="titreNbResultats" style="font-weight: 500; color: var(--text-muted);">(0)</span></div>
+            <span class="badge-count" id="totalResultats">0 ligne</span>
+          </div>
+
+          <div class="virtual-table-wrapper" id="wrapperResultats" onscroll="rendreVirtualTable('resultats')">
+            <div class="virtual-phantom" id="phantomResultats"></div>
+            <table class="virtual-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px;">#</th>
+                  <th onclick="trierTableauPrincipal('resultats', 'nom')">Nom ↕</th>
+                  <th onclick="trierTableauPrincipal('resultats', 'prenom')">Prénom ↕</th>
+                  <th onclick="trierTableauPrincipal('resultats', 'matiere')">Matière ↕</th>
+                  <th onclick="trierTableauPrincipal('resultats', 'date')">Date ↕</th>
+                  <th onclick="trierTableauPrincipal('resultats', 'commentaire')">Commentaire ↕</th>
+                  <th onclick="trierTableauPrincipal('resultats', 'moyenne')">Moyenne ↕</th>
+                  <th onclick="trierTableauPrincipal('resultats', 'mediane')">Médiane ↕</th>
+                  <th onclick="trierTableauPrincipal('resultats', 'ecartType')">Écart-Type ↕</th>
+                  <th onclick="trierTableauPrincipal('resultats', 'note')">Note (/20) ↕</th>
+                </tr>
+              </thead>
+              <tbody id="tableResultatsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOUS-ONGLET 2.3: Punitions -->
+      <div id="subtab-punitions" class="subtab-content">
+        <div class="card">
+          <div class="card-title">Importer les Punitions</div>
+          <div class="card-subtitle">Collez votre export CSV au format : <code>Nom Prénom;Classe;Nombre de punitions</code></div>
+          <textarea id="csvPunitionsInput" placeholder="DUPONT Lucas;3EME 1;3&#10;BENALI Yasmine;3EME 2;0&#10;MARTIN Thomas;3EME 1;1"></textarea>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="chargerPunitions()">Charger les données</button>
+            <button class="btn btn-secondary" onclick="viderSaisie('csvPunitionsInput')">Effacer</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <div class="card-title" style="margin: 0;">Punitions enregistrées <span id="titreNbPunitions" style="font-weight: 500; color: var(--text-muted);">(0)</span></div>
+            <span class="badge-count" id="totalPunitions">0 entrée</span>
+          </div>
+
+          <div class="virtual-table-wrapper" id="wrapperPunitions" onscroll="rendreVirtualTable('punitions')">
+            <div class="virtual-phantom" id="phantomPunitions"></div>
+            <table class="virtual-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px;">#</th>
+                  <th onclick="trierTableauPrincipal('punitions', 'nomPrenom')">Nom Prénom ↕</th>
+                  <th onclick="trierTableauPrincipal('punitions', 'classe')">Classe ↕</th>
+                  <th onclick="trierTableauPrincipal('punitions', 'punitions')">Nb de punitions ↕</th>
+                </tr>
+              </thead>
+              <tbody id="tablePunitionsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 3: Analyse -->
+    <section id="tab-analyse" class="tab-content">
+      <div class="card">
+        <div class="card-title">Analyse prioritaire des élèves</div>
+        <div class="card-subtitle">Sélectionnez les classes à inclure et définissez le nombre d'élèves à afficher dans les listes.</div>
+        
+        <div class="classes-filter-container">
+          <div class="classes-header-actions">
+            <span style="font-weight: 600; font-size: 0.9rem; color: var(--text-main);">Classes à inclure :</span>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;" onclick="toutSelectionnerClasses(true)">Tout cocher</button>
+              <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.75rem;" onclick="toutSelectionnerClasses(false)">Tout décocher</button>
+            </div>
+          </div>
+          <div id="containerCheckClasses" class="classes-pills-grid">
+            <span style="color: var(--text-muted); font-size: 0.85rem; padding: 4px;">Veuillez d'abord importer la liste des élèves pour afficher les classes.</span>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 16px; margin-top: 16px; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <label for="nbPrioritaire" style="font-weight: 500; font-size: 0.9rem;">Nombre d'élèves à afficher :</label>
+            <input type="number" id="nbPrioritaire" value="10" min="1" max="500" style="width: 100px;">
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px; background: #f8fafc; border: 1px solid var(--border); padding: 8px 12px; border-radius: var(--radius);">
+            <input type="checkbox" id="checkTousEleves" onchange="basculerTousElevesEtablissement(this)" style="cursor: pointer; width: 16px; height: 16px; accent-color: var(--primary);">
+            <label for="checkTousEleves" style="cursor: pointer; user-select: none; font-weight: 500; font-size: 0.9rem;">Tous les élèves de l'établissement</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="views-grid" id="viewsGrid">
+        <div class="view-card-btn" onclick="ouvrirModalAnalyse('absences_retards')">
+          <h3>⏱️ Vue Absences & Retards <span>➔</span></h3>
+          <p>Consulter le cumul des heures d'absences et retards par élève.</p>
+        </div>
+        <div class="view-card-btn" onclick="ouvrirModalAnalyse('resultats')">
+          <h3>📈 Vue Résultats <span>➔</span></h3>
+          <p>Analyser les résultats, tendances et statuts d'alerte par élève.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ONGLET 4: Recherche individuelle -->
+    <section id="tab-recherche" class="tab-content">
+      <div class="card">
+        <div class="card-title">🔍 Recherche individuelle d'un élève</div>
+        <div class="card-subtitle">Tapez le nom ou le prénom d'un élève actif (sans date de sortie) pour afficher sa fiche complète et filtrer par période.</div>
+        
+        <div class="search-autocomplete-container">
+          <input type="text" id="inputRechercheNom" placeholder="Ex: DUPONT Lucas..." autocomplete="off" oninput="gererSaisieRecherche(this.value)" style="width: 100%;">
+          <div id="searchSuggestionsList" class="search-suggestions-list"></div>
+        </div>
+
+        <!-- Curseur temporel de l'onglet Recherche -->
+        <div id="wrapperRechercheCurseur" style="display: none;" class="range-container">
+          <div class="range-title">
+            <span>📅 Période d'analyse filtrée :</span>
+            <span id="labelRechercheDateRange" style="color: var(--primary);">01/09/2026 au 30/06/2027</span>
+          </div>
+          <div class="slider-wrapper">
+            <div class="slider-track"></div>
+            <div class="slider-range" id="sliderRechercheRangeBar"></div>
+            <input type="range" id="sliderRechercheMin" min="0" max="302" value="0" oninput="mettreAJourRechercheCurseur()">
+            <input type="range" id="sliderRechercheMax" min="0" max="302" value="302" oninput="mettreAJourRechercheCurseur()">
+          </div>
+        </div>
+      </div>
+
+      <div id="containerFicheEleve" style="display: none;"></div>
+    </section>
+
+  </div>
+
+  <!-- MODALE PARAMÈTRES -->
+  <div class="modal-overlay" id="modalParametres">
+    <div class="modal" style="max-width: 500px;">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ Paramètres de l'application</div>
+        <button class="btn-close" onclick="fermerModalParametres()">&times;</button>
+      </div>
+
+      <div style="margin-bottom: 20px;">
+        <label for="selectAnneeScolaire" style="font-weight: 600; display: block; margin-bottom: 8px;">
+          Année scolaire de référence :
+        </label>
+        <select id="selectAnneeScolaire" style="width: 100%;"></select>
+      </div>
+
+      <div class="btn-group" style="justify-content: flex-end;">
+        <button class="btn btn-secondary" onclick="fermerModalParametres()">Annuler</button>
+        <button class="btn btn-primary" onclick="validerParametres()">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE VUES D'ANALYSE -->
+  <div class="modal-overlay" id="modalAnalyseView">
+    <div class="modal" style="max-width: 1100px;">
+      <div class="modal-header">
+        <div class="modal-title" id="modalAnalyseTitle">Résultat de l'analyse</div>
+        <button class="btn-close" onclick="fermerModalAnalyse()">&times;</button>
+      </div>
+
+      <div id="wrapperCurseurPériode" style="display: none;" class="range-container">
+        <div class="range-title">
+          <span>📅 Période d'analyse sélectionnée :</span>
+          <span id="labelDateRange" style="color: var(--primary);">01/09/2026 au 30/06/2027</span>
+        </div>
+        
+        <div style="margin-bottom: 8px; font-size: 0.85rem; display: flex; align-items: center; gap: 6px;">
+          <input type="checkbox" id="checkLierCurseurs" onchange="basculerLiaisonCurseurs(this)">
+          <label for="checkLierCurseurs" style="cursor: pointer; user-select: none; font-weight: 500;">Lier les curseurs temporels des vues</label>
+        </div>
+
+        <div class="slider-wrapper">
+          <div class="slider-track"></div>
+          <div class="slider-range" id="sliderRangeBar"></div>
+          <input type="range" id="sliderMin" min="0" max="302" value="0" oninput="mettreAJourCurseur()">
+          <input type="range" id="sliderMax" min="0" max="302" value="302" oninput="mettreAJourCurseur()">
+        </div>
+      </div>
+
+      <div style="margin-bottom: 12px; font-size: 0.8rem; color: var(--text-muted); display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+        <span>Légende :</span>
+        <span><span class="badge-tag badge-redoublement">R</span> Élève Redoublant</span>
+        <span><span style="background-color: #fef9c3; border: 1px solid #fef08a; padding: 2px 6px; border-radius: 4px; color: #854d0e; font-weight: 500;">Ligne surlignée</span> Élève Boursier</span>
+      </div>
+
+      <div class="table-container" id="modalAnalyseContent"></div>
+
+      <div class="btn-group" style="justify-content: flex-end; margin-top: 16px;">
+        <button class="btn btn-secondary" onclick="fermerModalAnalyse()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE : DÉTAIL DES ABSENCES D'UN ÉLÈVE -->
+  <div class="modal-overlay" id="modalDetailEleve">
+    <div class="modal" style="max-width: 1050px;">
+      <div class="modal-header">
+        <div class="modal-title" id="modalDetailTitle">Détail des absences</div>
+        <button class="btn-close" onclick="fermerModalDetail()">&times;</button>
+      </div>
+      <div id="modalDetailContent"></div>
+      <div class="btn-group" style="justify-content: flex-end; margin-top: 16px;">
+        <button class="btn btn-secondary" onclick="fermerModalDetail()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE : DÉTAIL DES RÉSULTATS D'UN ÉLÈVE -->
+  <div class="modal-overlay" id="modalDetailResultatsEleve">
+    <div class="modal" style="max-width: 950px;">
+      <div class="modal-header">
+        <div class="modal-title" id="modalDetailResultatsTitle">Détail des résultats de l'élève</div>
+        <button class="btn-close" onclick="fermerDetailResultatsEleve()">&times;</button>
+      </div>
+      <div id="modalDetailResultatsContent"></div>
+      <div class="btn-group" style="justify-content: flex-end; margin-top: 16px;">
+        <button class="btn btn-secondary" onclick="fermerDetailResultatsEleve()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE : GRAPHIQUE ÉLÈVE -->
+  <div class="modal-overlay" id="modalGraphiqueEleve">
+    <div class="modal" style="max-width: 800px;">
+      <div class="modal-header">
+        <div class="modal-title" id="modalGraphiqueTitle">Trajectoire de l'élève</div>
+        <button class="btn-close" onclick="fermerModalGraphique()">&times;</button>
+      </div>
+      <div style="text-align: center; padding: 20px; position: relative;">
+        <canvas id="canvasTrajectoire" width="700" height="400" style="background:#fff; border:1px solid #e2e8f0; border-radius: 6px; cursor: crosshair;"></canvas>
+      </div>
+      <div class="btn-group" style="justify-content: flex-end; margin-top: 16px;">
+        <button class="btn btn-secondary" onclick="fermerModalGraphique()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let listeEleves = [];
+    let donneesAbsences = [];
+    let donneesResultats = [];
+    let donneesPunitions = [];
+    let donneesAbsencesAnalyseActuelle = [];
+    let donneesResultatsAnalyseActuelle = [];
+    let mapElevesIndex = new Map();
+    let fichierResultatsSelectionne = null;
+    let triElevesActuel = { champ: 'nom', ordre: 'asc' };
+    
+    let triAnalyseAbsences = { champ: 'totalDemiJournees', ordre: 'desc' };
+    let triAnalyseResultats = { champ: 'moyenne', ordre: 'asc' };
+
+    let modalTypeActif = '';
+    const ROW_HEIGHT = 45;
+
+    let anneeScolaireSelectionnee = "2026-2027";
+    let DATE_DEBUT_ANNEE = new Date(2026, 8, 1).getTime();
+    let DATE_FIN_ANNEE = new Date(2027, 5, 30).getTime();
+    let TOTAL_JOURS_ANNEE = Math.round((DATE_FIN_ANNEE - DATE_DEBUT_ANNEE) / (1000 * 60 * 60 * 24));
+    
+    let curseurAbsences = { min: 0, max: TOTAL_JOURS_ANNEE };
+    let curseurResultats = { min: 0, max: TOTAL_JOURS_ANNEE };
+    let curseurRecherche = { min: 0, max: TOTAL_JOURS_ANNEE };
+    let eleveSelectionneRecherche = null;
+    let curseursLies = false;
+    let graphiquePointsActuels = [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initialiserOptionsAnneeScolaire();
+      definirAnneeScolaire("2026-2027");
+
+      const sliderMinR = document.getElementById('sliderRechercheMin');
+      const sliderMaxR = document.getElementById('sliderRechercheMax');
+      if (sliderMinR && sliderMaxR) {
+        sliderMinR.max = TOTAL_JOURS_ANNEE;
+        sliderMaxR.max = TOTAL_JOURS_ANNEE;
+        sliderMinR.value = 0;
+        sliderMaxR.value = TOTAL_JOURS_ANNEE;
+      }
+
+      const canvas = document.getElementById('canvasTrajectoire');
+      if (canvas) {
+        canvas.addEventListener('mousemove', (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const mouseX = e.clientX - rect.left;
+          const mouseY = e.clientY - rect.top;
+
+          let pointSurvole = null;
+          for (let p of graphiquePointsActuels) {
+            let dist = Math.sqrt((p.x - mouseX) ** 2 + (p.y - mouseY) ** 2);
+            if (dist <= 8) {
+              pointSurvole = p;
+              break;
+            }
+          }
+
+          if (window.donneesGraphiqueActuel) {
+            tracerGraphique(window.donneesGraphiqueActuel, pointSurvole);
+          }
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+          if (window.donneesGraphiqueActuel) {
+            tracerGraphique(window.donneesGraphiqueActuel, null);
+          }
+        });
+      }
+
+      window.addEventListener('click', (e) => {
+        if (!e.target.closest('.search-autocomplete-container')) {
+          const list = document.getElementById('searchSuggestionsList');
+          if (list) list.style.display = 'none';
+        }
+      });
+    });
+
+    function initialiserOptionsAnneeScolaire() {
+      const select = document.getElementById('selectAnneeScolaire');
+      select.innerHTML = '';
+      for (let annee = 2024; annee <= 2034; annee++) {
+        const option = document.createElement('option');
+        const strAnnee = `${annee}-${annee + 1}`;
+        option.value = strAnnee;
+        option.textContent = `Année scolaire ${strAnnee}`;
+        if (strAnnee === anneeScolaireSelectionnee) option.selected = true;
+        select.appendChild(option);
+      }
+    }
+
+    function definirAnneeScolaire(codeAnnee) {
+      anneeScolaireSelectionnee = codeAnnee;
+      document.getElementById('badgeAnneeEnCours').textContent = codeAnnee;
+      const [aDeb, aFin] = codeAnnee.split('-').map(Number);
+      DATE_DEBUT_ANNEE = new Date(aDeb, 8, 1).getTime();
+      DATE_FIN_ANNEE = new Date(aFin, 5, 30).getTime();
+      TOTAL_JOURS_ANNEE = Math.round((DATE_FIN_ANNEE - DATE_DEBUT_ANNEE) / (1000 * 60 * 60 * 24));
+      
+      curseurAbsences = { min: 0, max: TOTAL_JOURS_ANNEE };
+      curseurResultats = { min: 0, max: TOTAL_JOURS_ANNEE };
+      curseurRecherche = { min: 0, max: TOTAL_JOURS_ANNEE };
+
+      const sliderMin = document.getElementById('sliderMin');
+      const sliderMax = document.getElementById('sliderMax');
+      if (sliderMin && sliderMax) {
+        sliderMin.max = TOTAL_JOURS_ANNEE;
+        sliderMax.max = TOTAL_JOURS_ANNEE;
+        sliderMin.value = 0;
+        sliderMax.value = TOTAL_JOURS_ANNEE;
+      }
+      const sliderMinR = document.getElementById('sliderRechercheMin');
+      const sliderMaxR = document.getElementById('sliderRechercheMax');
+      if (sliderMinR && sliderMaxR) {
+        sliderMinR.max = TOTAL_JOURS_ANNEE;
+        sliderMaxR.max = TOTAL_JOURS_ANNEE;
+        sliderMinR.value = 0;
+        sliderMaxR.value = TOTAL_JOURS_ANNEE;
+      }
+    }
+
+    function ouvrirModalParametres() {
+      document.getElementById('selectAnneeScolaire').value = anneeScolaireSelectionnee;
+      document.getElementById('modalParametres').classList.add('active');
+    }
+
+    function fermerModalParametres() { document.getElementById('modalParametres').classList.remove('active'); }
+
+    function validerParametres() {
+      definirAnneeScolaire(document.getElementById('selectAnneeScolaire').value);
+      fermerModalParametres();
+      if (document.getElementById('modalAnalyseView').classList.contains('active')) mettreAJourCurseur();
+      if (eleveSelectionneRecherche) mettreAJourRechercheCurseur();
+    }
+
+    function switchTab(tabId, evt) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      if (evt && evt.currentTarget) {
+        evt.currentTarget.classList.add('active');
+      } else {
+        const btn = document.querySelector(`button[onclick*="switchTab('${tabId}')"]`);
+        if (btn) btn.classList.add('active');
+      }
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.add('active');
+    }
+
+    function switchSubTab(subTabId, evt) {
+      document.querySelectorAll('.subtab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.subtab-content').forEach(content => content.classList.remove('active'));
+      if (evt && evt.currentTarget) {
+        evt.currentTarget.classList.add('active');
+      }
+      const target = document.getElementById(`subtab-${subTabId}`);
+      if (target) target.classList.add('active');
+    }
+
+    function sauvegarderSession() {
+      const state = {
+        anneeScolaire: anneeScolaireSelectionnee,
+        listeEleves: listeEleves,
+        donneesAbsences: donneesAbsences,
+        donneesResultats: donneesResultats,
+        donneesPunitions: donneesPunitions,
+        dateSauvegarde: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `retentio_donnees_${anneeScolaireSelectionnee}_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function chargerSession(evt) {
+      const file = evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const state = JSON.parse(e.target.result);
+          if (state.anneeScolaire) definirAnneeScolaire(state.anneeScolaire);
+          listeEleves = state.listeEleves || [];
+          donneesAbsences = state.donneesAbsences || [];
+          donneesResultats = state.donneesResultats || [];
+          donneesPunitions = state.donneesPunitions || [];
+          reconstruireIndexEleves();
+          mettreAJourSelecteurClasses();
+          appliquerTriEleves();
+          
+          document.getElementById('totalEleves').textContent = `${listeEleves.length} élève${listeEleves.length > 1 ? 's' : ''}`;
+          document.getElementById('titreNbAbsences').textContent = `(${donneesAbsences.length})`;
+          document.getElementById('totalAbsences').textContent = `${donneesAbsences.length} entrée${donneesAbsences.length > 1 ? 's' : ''}`;
+          document.getElementById('titreNbResultats').textContent = `(${donneesResultats.length})`;
+          document.getElementById('totalResultats').textContent = `${donneesResultats.length} lignes`;
+          document.getElementById('titreNbPunitions').textContent = `(${donneesPunitions.length})`;
+          document.getElementById('totalPunitions').textContent = `${donneesPunitions.length} entrées`;
+
+          rendreVirtualTable('absences');
+          rendreVirtualTable('resultats');
+          rendreVirtualTable('punitions');
+          alert('Données et paramètres restaurés avec succès !');
+          evt.target.value = '';
+        } catch (err) {
+          console.error("Erreur chargement session :", err);
+          alert('Erreur lors du chargement du fichier JSON.');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function reconstruireIndexEleves() {
+      mapElevesIndex.clear();
+      listeEleves.forEach(e => {
+        const key1 = `${e.nom} ${e.prenom}`.toLowerCase().trim();
+        const key2 = `${e.prenom} ${e.nom}`.toLowerCase().trim();
+        mapElevesIndex.set(key1, e);
+        mapElevesIndex.set(key2, e);
+      });
+    }
+
+    function mettreAJourSelecteurClasses() {
+      const container = document.getElementById('containerCheckClasses');
+      if (!container) return;
+      if (!listeEleves.length) {
+        container.innerHTML = `<span style="color: var(--text-muted); font-size: 0.85rem; padding: 4px;">Veuillez d'abord importer la liste des élèves pour afficher les classes.</span>`;
+        return;
+      }
+
+      const classesSet = [...new Set(listeEleves.map(e => e.classe))].filter(c => c && c !== '-').sort();
+      
+      let html = '';
+      classesSet.forEach(classe => {
+        html += `<label class="class-pill checked">
+          <input type="checkbox" name="classeFiltre" value="${classe}" checked onchange="basculerStylePill(this)">
+          ${classe}
+        </label>`;
+      });
+      container.innerHTML = html;
+    }
+
+    function basculerStylePill(checkbox) {
+      const pill = checkbox.closest('.class-pill');
+      if (checkbox.checked) {
+        pill.classList.add('checked');
+      } else {
+        pill.classList.remove('checked');
+      }
+      if (document.getElementById('modalAnalyseView').classList.contains('active')) {
+        mettreAJourCurseur();
+      }
+    }
+
+    function toutSelectionnerClasses(etat) {
+      document.querySelectorAll('input[name="classeFiltre"]').forEach(chk => {
+        chk.checked = etat;
+        basculerStylePill(chk);
+      });
+    }
+
+    function estEleveSorti(nomPrenomComplet) {
+      if (!nomPrenomComplet) return false;
+      const eleve = mapElevesIndex.get(nomPrenomComplet.toLowerCase().trim());
+      return eleve && eleve.dateSortie && eleve.dateSortie !== '-';
+    }
+
+    function obtenirClasseEleve(nomPrenomComplet) {
+      const eleve = mapElevesIndex.get(nomPrenomComplet.toLowerCase().trim());
+      return eleve ? eleve.classe : '-';
+    }
+
+    function obtenirInfosEleve(nomPrenomComplet) {
+      const eleve = mapElevesIndex.get(nomPrenomComplet.toLowerCase().trim());
+      return eleve ? { 
+        isRedoublant: eleve.redoublement === 'Oui' || eleve.redoublement === 'R', 
+        isBoursier: eleve.bourses !== 'Non' && eleve.bourses !== '-',
+        classe: eleve.classe
+      } : { isRedoublant: false, isBoursier: false, classe: '-' };
+    }
+
+    function calculerAge(dateNaissanceStr) {
+      if (!dateNaissanceStr || dateNaissanceStr === '-') return '-';
+      const p = dateNaissanceStr.toString().trim().replace(/[^\d\/]/g, '').split('/');
+      if (p.length !== 3) return '-';
+      
+      const moisNaiss = parseInt(p[1], 10);
+      const anneeNaiss = parseInt(p[2], 10);
+      
+      const maintenant = new Date();
+      const moisActuel = maintenant.getMonth() + 1;
+      
+      let ageAnnee = maintenant.getFullYear() - anneeNaiss;
+      let ageMois = moisActuel - moisNaiss;
+      if (ageMois < 0) {
+        ageAnnee--;
+        ageMois += 12;
+      }
+      
+      return `${ageAnnee} ans et ${ageMois} mois`;
+    }
+
+    function chargerEleves() {
+      const rawText = document.getElementById('csvInput').value.trim();
+      if (!rawText) {
+        alert("Veuillez coller un export CSV dans la zone de texte.");
+        return;
+      }
+      const lines = rawText.split(/\r\n|\n/);
+      let sep = detecterSeparateur(lines[0]);
+      listeEleves = [];
+
+      const firstLineParts = lines[0].split(sep).map(p => p.trim().replace(/^"|"$/g, '').toLowerCase());
+      const aEnTete = firstLineParts[0] === 'nom' || firstLineParts[0].includes('identité');
+      const startIndex = aEnTete ? 1 : 0;
+
+      for (let i = startIndex; i < lines.length; i++) {
+        const lineTrimmed = lines[i].trim();
+        if (!lineTrimmed) continue;
+        const p = lineTrimmed.split(sep).map(x => x.trim().replace(/^"|"$/g, ''));
+
+        if (p.length >= 2) {
+          const valRedoub = (p[5] || '').toUpperCase();
+          const valBourse = (p[6] || '').toUpperCase();
+          const valSortie = p[7] || '-';
+
+          listeEleves.push({
+            nom: p[0] || '',
+            prenom: p[1] || '',
+            dateNaissance: p[2] || '-',
+            sexe: p[3] || '-',
+            classe: p[4] || '-',
+            redoublement: (valRedoub === 'R' || valRedoub === 'OUI') ? 'Oui' : 'Non',
+            bourses: (valBourse.includes('BOURSE') || valBourse === 'OUI') ? valBourse : 'Non',
+            dateSortie: valSortie
+          });
+        }
+      }
+
+      reconstruireIndexEleves();
+      mettreAJourSelecteurClasses();
+      triElevesActuel = { champ: 'nom', ordre: 'asc' };
+      appliquerTriEleves();
+      document.getElementById('totalEleves').textContent = `${listeEleves.length} élève${listeEleves.length > 1 ? 's' : ''}`;
+      alert(`${listeEleves.length} élève(s) importé(s) avec succès !`);
+    }
+
+    function chargerAbsences() {
+      const rawText = document.getElementById('csvAbsencesInput').value.trim();
+      if (!rawText) return;
+      const lines = rawText.split(/\r\n|\n/);
+      donneesAbsences = [];
+      let comptesIgnores = 0;
+
+      const firstLineRaw = lines[0].toLowerCase();
+      const aEnTete = firstLineRaw.includes('nature') || firstLineRaw.includes('créneau') || firstLineRaw.includes('h. cours') || firstLineRaw.includes('matière') || firstLineRaw.includes('justificatif');
+      const startIndex = aEnTete ? 1 : 0;
+
+      for (let i = startIndex; i < lines.length; i++) {
+        const lineTrimmed = lines[i].trim();
+        if (!lineTrimmed) continue;
+        let sep = detecterSeparateur(lineTrimmed);
+        const p = lineTrimmed.split(sep).map(x => x.trim().replace(/^"|"$/g, ''));
+
+        if (p.length >= 5) {
+          const nature = p[0] || 'Autre';
+          const nomPrenom = p[1] || '';
+          const classe = p[2] || '-';
+          const date = p[4] || '-';
+          const hCours = parseFloat((p[5] || '0').toString().replace(',', '.')) || 0;
+          const matiere = p[6] || '-';
+          const nbDemiJournee = parseFloat((p[7] || '0').toString().replace(',', '.')) || 0;
+          const justificatif = p[8] || '-';
+          const sante = p[9] || '-';
+
+          if (estEleveSorti(nomPrenom)) {
+            comptesIgnores++;
+            continue;
+          }
+
+          donneesAbsences.push({
+            nature: nature,
+            nomPrenom: nomPrenom,
+            classe: classe,
+            date: date,
+            hCours: hCours,
+            matiere: matiere,
+            nbDemiJournee: nbDemiJournee,
+            justificatif: justificatif,
+            sante: sante
+          });
+        }
+      }
+
+      document.getElementById('titreNbAbsences').textContent = `(${donneesAbsences.length})`;
+      document.getElementById('totalAbsences').textContent = `${donneesAbsences.length} entrée${donneesAbsences.length > 1 ? 's' : ''}`;
+      rendreVirtualTable('absences');
+
+      if (comptesIgnores > 0) {
+        alert(`${comptesIgnores} enregistrement(s) d'élèves sortis ont été ignorés.`);
+      }
+    }
+
+    function chargerPunitions() {
+      const rawText = document.getElementById('csvPunitionsInput').value.trim();
+      if (!rawText) return;
+      const lines = rawText.split(/\r\n|\n/);
+      donneesPunitions = [];
+      lines.forEach(line => {
+        const p = line.split(detecterSeparateur(line)).map(x => x.trim().replace(/^"|"$/g, ''));
+        if (p.length >= 2 && !estEleveSorti(p[0])) {
+          donneesPunitions.push({ nomPrenom: p[0], classe: p[1] || '-', punitions: parseInt(p[2], 10) || 0 });
+        }
+      });
+      document.getElementById('titreNbPunitions').textContent = `(${donneesPunitions.length})`;
+      document.getElementById('totalPunitions').textContent = `${donneesPunitions.length} entrées`;
+      rendreVirtualTable('punitions');
+    }
+
+    function chargerFichierResultatsOptimise() {
+      if (!fichierResultatsSelectionne) return;
+      const btn = document.getElementById('btnValiderResultats');
+      const progressContainer = document.getElementById('progressBarContainer');
+      const progressBar = document.getElementById('progressBar');
+      btn.disabled = true;
+      progressContainer.style.display = 'block';
+      progressBar.style.width = '10%';
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const contenuTexte = e.target.result;
+        
+        setTimeout(() => {
+          const lines = contenuTexte.split(/\r\n|\n/);
+          let sep = detecterSeparateur(lines[0]);
+          const headers = lines[0].split(sep).map(h => h.trim().replace(/^"|"$/g, '').toLowerCase());
+
+          const idxNom = headers.findIndex(h => h === 'nom');
+          const idxPrenom = headers.findIndex(h => h.includes('prénom') || h.includes('prenom'));
+          const idxMatiere = headers.findIndex(h => h.includes('matière') || h.includes('matiere'));
+          const idxDate = headers.findIndex(h => h === 'date' || h.includes('date'));
+          const idxCommentaire = headers.findIndex(h => h.includes('comment'));
+          const idxSur = headers.findIndex(h => h === 'sur');
+          const idxMoyenne = headers.findIndex(h => h.includes('moyenne'));
+          const idxMediane = headers.findIndex(h => h.includes('médiane') || h.includes('mediane'));
+          const idxNote = headers.findIndex(h => h === 'note' || h.includes('note'));
+
+          const evaluationGroupesMap = new Map();
+          const lignesBrutes = [];
+
+          progressBar.style.width = '30%';
+
+          for (let i = 1; i < lines.length; i++) {
+            const line = lines[i];
+            if (!line || !line.trim()) continue;
+            const parts = line.split(sep).map(p => p.trim().replace(/^"|"$/g, ''));
+            const nom = idxNom !== -1 ? parts[idxNom] : (parts[0] || '');
+            const prenom = idxPrenom !== -1 ? parts[idxPrenom] : (parts[1] || '');
+            
+            if (!estEleveSorti(`${nom} ${prenom}`)) {
+              const matiereEval = idxMatiere !== -1 ? parts[idxMatiere] : '-';
+              const dateEval = idxDate !== -1 ? parts[idxDate] : '-';
+              const comEval = idxCommentaire !== -1 ? parts[idxCommentaire] : '-';
+              
+              let noteBrute = NaN;
+              if (idxNote !== -1 && parts[idxNote] !== undefined) {
+                noteBrute = parseFloat(parts[idxNote].toString().replace(',', '.'));
+              } else if (parts.length > 0) {
+                for (let c = parts.length - 1; c >= 0; c--) {
+                  const candidate = parseFloat(parts[c].toString().replace(',', '.'));
+                  if (!isNaN(candidate)) {
+                    noteBrute = candidate;
+                    break;
+                  }
+                }
+              }
+
+              let valeurSur = 20;
+              if (idxSur !== -1 && parts[idxSur] !== undefined) {
+                const rawSur = parts[idxSur].toString().replace('/', '').trim().replace(',', '.');
+                const s = parseFloat(rawSur);
+                if (!isNaN(s) && s > 0) valeurSur = s;
+              }
+
+              let noteSur20 = noteBrute;
+              if (!isNaN(noteBrute) && valeurSur > 0) {
+                noteSur20 = (noteBrute * 20) / valeurSur;
+              }
+
+              const moyenneVal = parseFloat((idxMoyenne !== -1 ? parts[idxMoyenne] : '0').toString().replace(',', '.')) || 0;
+
+              lignesBrutes.push({
+                nom, prenom,
+                matiere: matiereEval,
+                date: dateEval,
+                commentaire: comEval,
+                moyenne: idxMoyenne !== -1 ? parts[idxMoyenne] : '-',
+                mediane: idxMediane !== -1 ? parts[idxMediane] : '-',
+                ecartType: '-',
+                noteBrute: isNaN(noteBrute) ? '-' : noteBrute.toString(),
+                valeurSur: valeurSur,
+                noteVal: noteSur20,
+                moyenneVal: moyenneVal
+              });
+
+              if (!isNaN(noteSur20)) {
+                const cleEval = `${matiereEval}_${dateEval}_${comEval}`.toLowerCase().trim();
+                if (!evaluationGroupesMap.has(cleEval)) {
+                  evaluationGroupesMap.set(cleEval, { sommeX: 0, sommeX2: 0, count: 0, moyenneConnue: moyenneVal });
+                }
+                const grp = evaluationGroupesMap.get(cleEval);
+                grp.sommeX += noteSur20;
+                grp.sommeX2 += (noteSur20 * noteSur20);
+                grp.count += 1;
+                if (moyenneVal > 0) grp.moyenneConnue = moyenneVal;
+              }
+            }
+          }
+
+          progressBar.style.width = '70%';
+
+          const ecartTypeGroupesMap = new Map();
+          evaluationGroupesMap.forEach((grp, cle) => {
+            if (grp.count === 0) {
+              ecartTypeGroupesMap.set(cle, '-');
+              return;
+            }
+            const moyenne = grp.moyenneConnue > 0 ? grp.moyenneConnue : (grp.sommeX / grp.count);
+            const moyenneDesCarres = grp.sommeX2 / grp.count;
+            const variance = moyenneDesCarres - (moyenne * moyenne);
+            const ecartType = Math.sqrt(Math.max(0, variance));
+            ecartTypeGroupesMap.set(cle, ecartType.toFixed(2));
+          });
+
+          donneesResultats = [];
+          for (let j = 0; j < lignesBrutes.length; j++) {
+            const l = lignesBrutes[j];
+            const cleEval = `${l.matiere}_${l.date}_${l.commentaire}`.toLowerCase().trim();
+            const etEvaluation = ecartTypeGroupesMap.get(cleEval) || '-';
+
+            donneesResultats.push({
+              nom: l.nom,
+              prenom: l.prenom,
+              matiere: l.matiere,
+              date: l.date,
+              commentaire: l.commentaire,
+              moyenne: l.moyenne,
+              mediane: l.mediane,
+              ecartType: etEvaluation,
+              noteBrute: l.noteBrute,
+              valeurSur: l.valeurSur,
+              note: isNaN(l.noteVal) ? '-' : l.noteVal.toFixed(2)
+            });
+          }
+
+          progressBar.style.width = '100%';
+          setTimeout(() => {
+            progressContainer.style.display = 'none';
+            btn.disabled = false;
+            document.getElementById('titreNbResultats').textContent = `(${donneesResultats.length})`;
+            document.getElementById('totalResultats').textContent = `${donneesResultats.length} lignes`;
+            rendreVirtualTable('resultats');
+          }, 200);
+        }, 50);
+      };
+      reader.readAsText(fichierResultatsSelectionne, 'UTF-8');
+    }
+
+    function surSelectionFichierResultats(evt) {
+      const file = evt.target.files[0];
+      if (file) {
+        fichierResultatsSelectionne = file;
+        document.getElementById('labelFichierResultats').textContent = file.name;
+        document.getElementById('btnValiderResultats').disabled = false;
+      }
+    }
+
+    function trierEleves(champ) {
+      triElevesActuel.ordre = triElevesActuel.ordre === 'asc' ? 'desc' : 'asc';
+      triElevesActuel.champ = champ;
+      appliquerTriEleves();
+    }
+
+    function appliquerTriEleves() {
+      listeEleves.sort((a, b) => a[triElevesActuel.champ] > b[triElevesActuel.champ] ? (triElevesActuel.ordre === 'asc' ? 1 : -1) : -1);
+      rendreVirtualTable('eleves');
+    }
+
+    function trierTableauPrincipal(type, champ) {
+      let data = type === 'eleves' ? listeEleves : (type === 'absences' ? donneesAbsences : (type === 'resultats' ? donneesResultats : donneesPunitions));
+      if (!data.length) return;
+
+      let ordreActuel = data._triChamp === champ && data._triOrdre === 'asc' ? 'desc' : 'asc';
+      data._triChamp = champ;
+      data._triOrdre = ordreActuel;
+
+      data.sort((a, b) => {
+        let va = a[champ];
+        let vb = b[champ];
+        if (va === undefined || va === null) va = '';
+        if (vb === undefined || vb === null) vb = '';
+
+        if (!isNaN(parseFloat(va)) && !isNaN(parseFloat(vb))) {
+          return ordreActuel === 'asc' ? parseFloat(va) - parseFloat(vb) : parseFloat(vb) - parseFloat(va);
+        }
+        return ordreActuel === 'asc' ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+      });
+
+      rendreVirtualTable(type);
+    }
+
+    function trierTableauAnalyse(typeAnalyse, champ) {
+      let dataset = (typeAnalyse === 'absences') ? donneesAbsencesAnalyseActuelle : donneesResultatsAnalyseActuelle;
+      if (!dataset.length) return;
+
+      let etatTri = (typeAnalyse === 'absences') ? triAnalyseAbsences : triAnalyseResultats;
+      etatTri.ordre = (etatTri.champ === champ && etatTri.ordre === 'asc') ? 'desc' : 'asc';
+      etatTri.champ = champ;
+
+      dataset.sort((a, b) => {
+        let va = a[champ];
+        let vb = b[champ];
+        if (va === undefined || va === null) va = '';
+        if (vb === undefined || vb === null) vb = '';
+
+        if (!isNaN(parseFloat(va)) && !isNaN(parseFloat(vb))) {
+          return etatTri.ordre === 'asc' ? parseFloat(va) - parseFloat(vb) : parseFloat(vb) - parseFloat(va);
+        }
+        return etatTri.ordre === 'asc' ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+      });
+
+      if (typeAnalyse === 'absences') {
+        afficherTableauAnalyseAbsences(dataset);
+      } else {
+        afficherTableauAnalyseResultats(dataset);
+      }
+    }
+
+    function rendreVirtualTable(type) {
+      let data = type === 'eleves' ? listeEleves : (type === 'absences' ? donneesAbsences : (type === 'resultats' ? donneesResultats : donneesPunitions));
+      let wrapper = document.getElementById(`wrapper${type.charAt(0).toUpperCase() + type.slice(1)}`);
+      let phantom = document.getElementById(`phantom${type.charAt(0).toUpperCase() + type.slice(1)}`);
+      let tbody = document.getElementById(`table${type.charAt(0).toUpperCase() + type.slice(1)}Body`);
+      if (!wrapper || !phantom || !tbody) return;
+
+      phantom.style.height = `${data.length * ROW_HEIGHT}px`;
+      const scrollTop = wrapper.scrollTop;
+      const startIndex = Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - 5);
+      const endIndex = Math.min(data.length, Math.ceil((scrollTop + wrapper.clientHeight) / ROW_HEIGHT) + 5);
+
+      tbody.style.transform = `translateY(${startIndex * ROW_HEIGHT}px)`;
+      let html = '';
+      for (let idx = startIndex; idx < endIndex; idx++) {
+        const item = data[idx];
+        if (type === 'eleves') {
+          const infoBourse = item.bourses !== 'Non' && item.bourses !== '-' ? `<span class="badge-tag badge-bourse">${item.bourses}</span>` : '-';
+          const infoRedoub = item.redoublement === 'Oui' ? '<span class="badge-tag badge-redoublement">R</span>' : '-';
+          const infoSortie = item.dateSortie && item.dateSortie !== '-' ? `<span class="badge-tag badge-sorti">${item.dateSortie}</span>` : '-';
+          const estSorti = item.dateSortie && item.dateSortie !== '-';
+
+          let rowClasses = [];
+          if (estSorti) rowClasses.push('row-sorti');
+
+          html += `<tr class="${rowClasses.join(' ')}"><td>${idx + 1}</td><td><b>${item.nom.toUpperCase()}</b></td><td>${item.prenom}</td><td>${calculerAge(item.dateNaissance)}</td><td><span class="badge-tag">${item.sexe}</span></td><td><span class="badge-tag" style="background:#e0f2fe; color:#0369a1;">${item.classe}</span></td><td>${infoRedoub}</td><td>${infoBourse}</td><td>${infoSortie}</td></tr>`;
+        } else if (type === 'absences') {
+          html += `<tr><td>${idx + 1}</td><td><span class="badge-tag">${item.nature}</span></td><td><b>${item.nomPrenom}</b></td><td><span class="badge-tag" style="background:#e0f2fe; color:#0369a1;">${item.classe}</span></td><td>${item.date}</td><td><b>${item.hCours}h</b></td><td>${item.matiere}</td><td>${item.nbDemiJournee}</td><td>${item.justificatif}</td><td>${item.sante}</td></tr>`;
+        } else if (type === 'resultats') {
+          html += `<tr><td>${idx + 1}</td><td><b>${item.nom.toUpperCase()}</b></td><td>${item.prenom}</td><td><span class="badge-tag">${item.matiere}</span></td><td>${item.date}</td><td style="font-style:italic;">${item.commentaire}</td><td><b>${item.moyenne}</b></td><td>${item.mediane}</td><td><span class="badge-tag" style="background:#f1f5f9; font-weight:600;">${item.ecartType || '-'}</span></td><td><b>${item.note}</b></td></tr>`;
+        } else if (type === 'punitions') {
+          html += `<tr><td>${idx + 1}</td><td><b>${item.nomPrenom}</b></td><td><span class="badge-tag" style="background:#e0f2fe; color:#0369a1;">${item.classe}</span></td><td><b>${item.punitions}</b></td></tr>`;
+        }
+      }
+      tbody.innerHTML = html;
+    }
+
+    function basculerTousElevesEtablissement(checkbox) {
+      const inputNb = document.getElementById('nbPrioritaire');
+      if (checkbox.checked) {
+        inputNb.disabled = true;
+        const nbActifs = listeEleves.filter(e => !e.dateSortie || e.dateSortie === '-').length;
+        inputNb.value = nbActifs > 0 ? nbActifs : 1;
+      } else {
+        inputNb.disabled = false;
+        inputNb.value = 10;
+      }
+    }
+
+    function basculerLiaisonCurseurs(checkbox) {
+      curseursLies = checkbox.checked;
+      if (curseursLies) {
+        if (modalTypeActif === 'absences_retards') {
+          curseurResultats = { ...curseurAbsences };
+        } else {
+          curseurAbsences = { ...curseurResultats };
+        }
+        mettreAJourCurseur();
+      }
+    }
+
+    function mettreAJourCurseur() {
+      const valMin = parseInt(document.getElementById('sliderMin').value, 10);
+      const valMax = parseInt(document.getElementById('sliderMax').value, 10);
+      
+      const tMin = DATE_DEBUT_ANNEE + (valMin * 86400000);
+      const tMax = DATE_DEBUT_ANNEE + (valMax * 86400000);
+
+      const pctMin = (valMin / TOTAL_JOURS_ANNEE) * 100;
+      const pctMax = (valMax / TOTAL_JOURS_ANNEE) * 100;
+      const rangeBar = document.getElementById('sliderRangeBar');
+      if (rangeBar) {
+        rangeBar.style.left = pctMin + '%';
+        rangeBar.style.width = (pctMax - pctMin) + '%';
+      }
+
+      if (modalTypeActif === 'absences_retards') {
+        curseurAbsences = { min: valMin, max: valMax };
+        if (curseursLies) {
+          curseurResultats = { min: valMin, max: valMax };
+        }
+      } else if (modalTypeActif === 'resultats') {
+        curseurResultats = { min: valMin, max: valMax };
+        if (curseursLies) {
+          curseurAbsences = { min: valMin, max: valMax };
+        }
+      }
+
+      document.getElementById('labelDateRange').textContent = `${formaterDate(tMin)} au ${formaterDate(tMax)}`;
+      
+      if (modalTypeActif === 'absences_retards') {
+        rendreVueAbsencesRetards();
+      } else if (modalTypeActif === 'resultats') {
+        rendreVueResultats();
+      }
+    }
+
+    function mettreAJourRechercheCurseur() {
+      const valMin = parseInt(document.getElementById('sliderRechercheMin').value, 10);
+      const valMax = parseInt(document.getElementById('sliderRechercheMax').value, 10);
+      
+      const tMin = DATE_DEBUT_ANNEE + (valMin * 86400000);
+      const tMax = DATE_DEBUT_ANNEE + (valMax * 86400000);
+
+      const pctMin = (valMin / TOTAL_JOURS_ANNEE) * 100;
+      const pctMax = (valMax / TOTAL_JOURS_ANNEE) * 100;
+      const rangeBar = document.getElementById('sliderRechercheRangeBar');
+      if (rangeBar) {
+        rangeBar.style.left = pctMin + '%';
+        rangeBar.style.width = (pctMax - pctMin) + '%';
+      }
+
+      curseurRecherche = { min: valMin, max: valMax };
+      document.getElementById('labelRechercheDateRange').textContent = `${formaterDate(tMin)} au ${formaterDate(tMax)}`;
+
+      if (eleveSelectionneRecherche) {
+        afficherFicheCompleteEleve(eleveSelectionneRecherche.nom, eleveSelectionneRecherche.prenom);
+      }
+    }
+
+    function estDateDansIntervalle(dateStr, tMin, tMax) {
+      if (!dateStr || dateStr === '-') return true;
+      const regexDate = /(\d{2}\/\d{2}\/\d{2,4})/g;
+      const matches = dateStr.match(regexDate);
+      if (!matches || matches.length === 0) return true;
+
+      const parseTs = (dStr) => {
+        const p = dStr.split('/');
+        let jour = parseInt(p[0], 10);
+        let mois = parseInt(p[1], 10) - 1;
+        let annee = parseInt(p[2], 10);
+        if (annee < 100) annee += 2000;
+        return new Date(annee, mois, jour).getTime();
+      };
+
+      const str = dateStr.toString().trim().toLowerCase();
+      if (str.startsWith('du') && matches.length >= 2) {
+        const tsDebut = parseTs(matches[0]);
+        const tsFin = parseTs(matches[1]);
+        return tsFin >= tMin && tsDebut <= tMax;
+      } else {
+        const ts = parseTs(matches[0]);
+        return ts >= tMin && ts <= tMax;
+      }
+    }
+
+    function formaterDate(ts) {
+      const d = new Date(ts);
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+
+    function obtenirClassesSelectionnees() {
+      const checkboxes = document.querySelectorAll('input[name="classeFiltre"]:checked');
+      if (checkboxes.length === 0) return null;
+      return new Set(Array.from(checkboxes).map(chk => chk.value));
+    }
+
+    function analyserAbsencesRetards(tMin, tMax) {
+      if (!donneesAbsences.length) return [];
+      const elevesMap = new Map();
+      const classesFiltre = obtenirClassesSelectionnees();
+
+      for (let i = 0; i < donneesAbsences.length; i++) {
+        const item = donneesAbsences[i];
+        if (estEleveSorti(item.nomPrenom)) continue;
+        
+        const infosEleve = obtenirInfosEleve(item.nomPrenom);
+        const classeEl = item.classe && item.classe !== '-' ? item.classe : infosEleve.classe;
+
+        if (classesFiltre && !classesFiltre.has(classeEl)) continue;
+        if (!estDateDansIntervalle(item.date, tMin, tMax)) continue;
+
+        if (!elevesMap.has(item.nomPrenom)) {
+          elevesMap.set(item.nomPrenom, { 
+            nomPrenom: item.nomPrenom, 
+            classe: classeEl, 
+            totalDemiJournees: 0, 
+            totalHCours: 0, 
+            isRedoublant: infosEleve.isRedoublant,
+            isBoursier: infosEleve.isBoursier,
+            details: [] 
+          });
+        }
+        const dataEleve = elevesMap.get(item.nomPrenom);
+        dataEleve.totalDemiJournees += item.nbDemiJournee;
+        dataEleve.totalHCours += item.hCours;
+        dataEleve.details.push({ 
+          nature: item.nature,
+          date: item.date, 
+          hCours: item.hCours,
+          nbDemiJournee: item.nbDemiJournee,
+          justificatif: item.justificatif, 
+          sante: item.sante 
+        });
+      }
+
+      const res = Array.from(elevesMap.values()).map(e => {
+        e.totalDemiJournees = parseFloat(e.totalDemiJournees.toFixed(1));
+        e.totalHCours = parseFloat(e.totalHCours.toFixed(1));
+        return e;
+      });
+
+      res.sort((a, b) => {
+        let va = a[triAnalyseAbsences.champ];
+        let vb = b[triAnalyseAbsences.champ];
+        return triAnalyseAbsences.ordre === 'asc' ? va - vb : vb - va;
+      });
+      return res;
+    }
+
+    function parserDateEnTimestamp(dateStr) {
+      if (!dateStr || dateStr === '-') return 0;
+      const matches = dateStr.match(/(\d{2})\/(\d{2})\/(\d{2,4})/);
+      if (!matches) return 0;
+      let jour = parseInt(matches[1], 10);
+      let mois = parseInt(matches[2], 10) - 1;
+      let annee = parseInt(matches[3], 10);
+      if (annee < 100) annee += 2000;
+      return new Date(annee, mois, jour).getTime();
+    }
+
+    function calculerPenteRegression(notesChronologiques) {
+      const n = notesChronologiques.length;
+      if (n < 2) return 0;
+      let sumT = 0, sumY = 0, sumTY = 0, sumT2 = 0;
+      notesChronologiques.forEach((item, index) => {
+        let t = index;
+        let y = item.noteSur20;
+        sumT += t;
+        sumY += y;
+        sumTY += t * y;
+        sumT2 += t * t;
+      });
+      let denominateur = (n * sumT2 - sumT * sumT);
+      if (denominateur === 0) return 0;
+      return (n * sumTY - sumT * sumY) / denominateur;
+    }
+
+    function analyserResultatsTendance(tMin, tMax) {
+      if (!donneesResultats.length) return [];
+      const classesFiltre = obtenirClassesSelectionnees();
+      const elevesNotesMap = new Map();
+
+      for (let i = 0; i < donneesResultats.length; i++) {
+        const r = donneesResultats[i];
+        const nomComplet = `${r.nom} ${r.prenom}`.trim();
+        if (!nomComplet || estEleveSorti(nomComplet)) continue;
+
+        const classeEl = obtenirClasseEleve(nomComplet);
+        if (classesFiltre && !classesFiltre.has(classeEl)) continue;
+        if (!estDateDansIntervalle(r.date, tMin, tMax)) continue;
+
+        const valNoteSur20 = parseFloat((r.note || '').toString().replace(',', '.'));
+        if (isNaN(valNoteSur20)) continue;
+
+        const timestamp = parserDateEnTimestamp(r.date);
+
+        if (!elevesNotesMap.has(nomComplet)) {
+          elevesNotesMap.set(nomComplet, { nomPrenom: nomComplet, classe: classeEl, seriesNotes: [] });
+        }
+        elevesNotesMap.get(nomComplet).seriesNotes.push({ 
+          timestamp: timestamp, 
+          matiere: r.matiere, 
+          date: r.date, 
+          moyenneClasse: r.moyenne, 
+          noteBrute: r.noteBrute, 
+          valeurSur: r.valeurSur, 
+          noteSur20: valNoteSur20 
+        });
+      }
+
+      const resultatsAnalyses = [];
+
+      elevesNotesMap.forEach((data, nomComplet) => {
+        let series = data.seriesNotes;
+        if (series.length === 0) return;
+
+        series.sort((a, b) => a.timestamp - b.timestamp);
+
+        const sommeNotes = series.reduce((acc, curr) => acc + curr.noteSur20, 0);
+        const moyennePeriode = sommeNotes / series.length;
+
+        const notesReussies = series.filter(s => s.noteSur20 >= 10).length;
+        const tauxReussite = Math.round((notesReussies / series.length) * 100);
+
+        const pente = calculerPenteRegression(series);
+        const infos = obtenirInfosEleve(nomComplet);
+
+        let statutLibelle = '🟢 Suivi';
+        let statutStyle = 'background-color: #f0fdf4; color: #166534; border: 1px solid #bbf7d0;';
+
+        if (moyennePeriode < 8 || (moyennePeriode >= 8 && moyennePeriode < 10 && pente < 0)) {
+          statutLibelle = '🔴 Critique';
+          statutStyle = 'background-color: #fef2f2; color: #991b1b; border: 1px solid #fecaca; font-weight:bold;';
+        } else if ((moyennePeriode >= 8 && moyennePeriode < 10 && pente >= 0) || (moyennePeriode >= 10 && moyennePeriode < 12 && pente < 0)) {
+          statutLibelle = '🟠 Vigilance';
+          statutStyle = 'background-color: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; font-weight:bold;';
+        } else if (moyennePeriode > 10 && pente > 0) {
+          statutLibelle = '⭐ Progrès';
+          statutStyle = 'background-color: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-weight:bold;';
+        }
+
+        resultatsAnalyses.push({
+          nomPrenom: nomComplet,
+          classe: data.classe,
+          moyenne: moyennePeriode,
+          moyenneAffichage: moyennePeriode.toFixed(1),
+          tauxReussite: tauxReussite,
+          pente: pente,
+          penteAffichage: pente >= 0 ? `+${pente.toFixed(2)}` : pente.toFixed(2),
+          isRedoublant: infos.isRedoublant,
+          isBoursier: infos.isBoursier,
+          detailsNotes: series,
+          statutLibelle: statutLibelle,
+          statutStyle: statutStyle
+        });
+      });
+
+      resultatsAnalyses.sort((a, b) => {
+        let va = a[triAnalyseResultats.champ];
+        let vb = b[triAnalyseResultats.champ];
+        if (typeof va === 'string') {
+          return triAnalyseResultats.ordre === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+        }
+        return triAnalyseResultats.ordre === 'asc' ? va - vb : vb - va;
+      });
+
+      return resultatsAnalyses;
+    }
+
+    function rendreVueAbsencesRetards() {
+      const valMin = parseInt(document.getElementById('sliderMin').value, 10);
+      const valMax = parseInt(document.getElementById('sliderMax').value, 10);
+      const tMin = DATE_DEBUT_ANNEE + (valMin * 86400000);
+      const tMax = DATE_DEBUT_ANNEE + (valMax * 86400000);
+
+      const checkTous = document.getElementById('checkTousEleves');
+      let limit = parseInt(document.getElementById('nbPrioritaire').value, 10) || 10;
+      if (checkTous && checkTous.checked) {
+        limit = listeEleves.filter(e => !e.dateSortie || e.dateSortie === '-').length || 1;
+      }
+
+      donneesAbsencesAnalyseActuelle = analyserAbsencesRetards(tMin, tMax).slice(0, limit);
+      afficherTableauAnalyseAbsences(donneesAbsencesAnalyseActuelle);
+    }
+
+    function afficherTableauAnalyseAbsences(data) {
+      let html = data.length === 0 ? `<p class="empty-state">Aucune donnée trouvée sur cette période ou pour ces classes.</p>` : `<table><thead><tr><th onclick="trierTableauAnalyse('absences', 'nomPrenom')">Nom Prénom ↕</th><th onclick="trierTableauAnalyse('absences', 'classe')">Classe ↕</th><th onclick="trierTableauAnalyse('absences', 'totalDemiJournees')">Total Absences ↕</th></tr></thead><tbody>`;
+      
+      data.forEach((e) => {
+        const badgeRedoublement = e.isRedoublant ? `<span class="badge-tag badge-redoublement">R</span>` : '';
+        const rowClass = e.isBoursier ? 'clickable-row row-boursier' : 'clickable-row';
+
+        html += `<tr class="${rowClass}" onclick="ouvrirDetailEleveAbsencesParNom('${e.nomPrenom}')">
+          <td><b>${e.nomPrenom}</b> ${badgeRedoublement}</td>
+          <td><span class="badge-tag">${e.classe}</span></td>
+          <td><span class="badge-tag" style="background:#ffedd5; color:#c2410c; font-weight:bold;">${e.totalDemiJournees} demi-j. (${e.totalHCours.toFixed(1)}h)</span></td>
+        </tr>`;
+      });
+      html += `</tbody></table>`;
+      document.getElementById('modalAnalyseTitle').textContent = `⏱️ Vue Absences & Retards (${data.length} affichés)`;
+      document.getElementById('modalAnalyseContent').innerHTML = html;
+    }
+
+    function ouvrirDetailEleveAbsencesParNom(nomPrenom) {
+      const eleve = donneesAbsencesAnalyseActuelle.find(e => e.nomPrenom === nomPrenom);
+      if (!eleve) return;
+
+      document.getElementById('modalDetailTitle').textContent = `Détail des absences : ${eleve.nomPrenom} (${eleve.classe})`;
+      let html = `<div style="font-size:0.9rem; margin-bottom:12px; font-weight:600; color:var(--text-muted);">Total cumulé : ${eleve.totalDemiJournees} demi-j. (${eleve.totalHCours.toFixed(1)}h)</div>`;
+      
+      html += `<div style="max-height: 50vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">`;
+      html += `<table style="width:100%; border-collapse:collapse; font-size:0.875rem;">`;
+      html += `<thead><tr style="background:#f8fafc; text-align:left;">`;
+      html += `<th style="padding:10px; border-bottom:1px solid var(--border);">Nature</th>`;
+      html += `<th style="padding:10px; border-bottom:1px solid var(--border);">Date</th>`;
+      html += `<th style="padding:10px; border-bottom:1px solid var(--border);">H. Cours</th>`;
+      html += `<th style="padding:10px; border-bottom:1px solid var(--border);">Nb. demi-journée</th>`;
+      html += `<th style="padding:10px; border-bottom:1px solid var(--border);">Justificatif</th>`;
+      html += `<th style="padding:10px; border-bottom:1px solid var(--border);">Santé</th>`;
+      html += `</tr></thead><tbody>`;
+
+      eleve.details.forEach(d => {
+        const estNonJustifie = (d.justificatif || '').trim().toLowerCase() === 'non';
+        const styleLigne = estNonJustifie ? 'background-color: #fee2e2; color: #991b1b;' : '';
+
+        html += `<tr style="border-bottom:1px solid var(--border); ${styleLigne}">`;
+        html += `<td style="padding:10px;"><span class="badge-tag">${d.nature}</span></td>`;
+        html += `<td style="padding:10px;">${d.date}</td>`;
+        html += `<td style="padding:10px;"><b>${d.hCours}h</b></td>`;
+        html += `<td style="padding:10px;">${d.nbDemiJournee}</td>`;
+        html += `<td style="padding:10px;"><b>${d.justificatif}</b></td>`;
+        html += `<td style="padding:10px;">${d.sante || '-'}</td>`;
+        html += `</tr>`;
+      });
+      html += `</tbody></table></div>`;
+
+      document.getElementById('modalDetailContent').innerHTML = html;
+      document.getElementById('modalDetailEleve').classList.add('active');
+    }
+
+    function fermerModalDetail() {
+      document.getElementById('modalDetailEleve').classList.remove('active');
+    }
+
+    function rendreVueResultats() {
+      const valMin = parseInt(document.getElementById('sliderMin').value, 10);
+      const valMax = parseInt(document.getElementById('sliderMax').value, 10);
+      const tMin = DATE_DEBUT_ANNEE + (valMin * 86400000);
+      const tMax = DATE_DEBUT_ANNEE + (valMax * 86400000);
+
+      const checkTous = document.getElementById('checkTousEleves');
+      let limit = parseInt(document.getElementById('nbPrioritaire').value, 10) || 10;
+      if (checkTous && checkTous.checked) {
+        limit = listeEleves.filter(e => !e.dateSortie || e.dateSortie === '-').length || 1;
+      }
+
+      donneesResultatsAnalyseActuelle = analyserResultatsTendance(tMin, tMax).slice(0, limit);
+      afficherTableauAnalyseResultats(donneesResultatsAnalyseActuelle);
+    }
+
+    function afficherTableauAnalyseResultats(data) {
+      let html = data.length === 0 ? `<p class="empty-state">Aucun élève trouvé sur cette période selon les critères actuels.</p>` : `<table><thead><tr><th onclick="trierTableauAnalyse('resultats', 'nomPrenom')">Nom Prénom ↕</th><th onclick="trierTableauAnalyse('resultats', 'classe')">Classe ↕</th><th onclick="trierTableauAnalyse('resultats', 'moyenne')">Moyenne ↕</th><th onclick="trierTableauAnalyse('resultats', 'tauxReussite')">Taux de Réussite (≥10/20) ↕</th><th onclick="trierTableauAnalyse('resultats', 'pente')">Tendance ↕</th><th onclick="trierTableauAnalyse('resultats', 'statutLibelle')">Statut / Alerte ↕</th></tr></thead><tbody>`;
+      
+      data.forEach((e) => {
+        const badgeRedoublement = e.isRedoublant ? `<span class="badge-tag badge-redoublement">R</span>` : '';
+        const rowClass = e.isBoursier ? 'clickable-row row-boursier' : 'clickable-row';
+        const couleurPente = e.pente < 0 ? 'color: #991b1b; background-color: #fef2f2;' : 'color: #166534; background-color: #f0fdf4;';
+        const couleurTaux = e.tauxReussite < 50 ? 'color: #991b1b; background-color: #fef2f2;' : 'color: #166534; background-color: #f0fdf4;';
+
+        html += `<tr class="${rowClass}" onclick="ouvrirDetailResultatsEleveParNom('${e.nomPrenom}')">
+          <td><b>${e.nomPrenom}</b> ${badgeRedoublement}</td>
+          <td><span class="badge-tag">${e.classe}</span></td>
+          <td><b>${e.moyenneAffichage} / 20</b></td>
+          <td><span class="badge-tag" style="${couleurTaux} font-weight:bold; padding:4px 8px;"><b>${e.tauxReussite}%</b></span></td>
+          <td><span class="badge-tag" style="${couleurPente} font-weight:bold; padding:4px 8px;"><b>${e.penteAffichage}</b></span></td>
+          <td><span class="badge-tag" style="${e.statutStyle} padding:4px 8px; border-radius:6px;">${e.statutLibelle}</span></td>
+        </tr>`;
+      });
+      html += `</tbody></table>`;
+      document.getElementById('modalAnalyseTitle').textContent = `📈 Vue Résultats - Suivi & Trajectoires (${data.length} affichés)`;
+      document.getElementById('modalAnalyseContent').innerHTML = html;
+    }
+
+    function ouvrirDetailResultatsEleveParNom(nomPrenom) {
+      const eleve = donneesResultatsAnalyseActuelle.find(e => e.nomPrenom === nomPrenom);
+      if (!eleve) return;
+
+      document.getElementById('modalDetailResultatsTitle').textContent = `Détail des résultats : ${eleve.nomPrenom} (${eleve.classe})`;
+      
+      let html = `<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">`;
+      html += `<div style="font-size:0.9rem; font-weight:600; color:var(--text-muted);">Moyenne globale : ${eleve.moyenneAffichage} / 20 | Taux de réussite : ${eleve.tauxReussite}% (${eleve.detailsNotes.length} évaluation(s))</div>`;
+      html += `<button class="btn btn-primary" onclick="ouvrirGraphiqueEleveParNom('${eleve.nomPrenom}')">📊 Graphique</button>`;
+      html += `</div>`;
+      
+      html += `<div style="max-height: 50vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">`;
+      html += `<table style="width:100%; border-collapse:collapse; font-size:0.875rem;">`;
+      html += `<thead><tr style="background:#f8fafc; text-align:left;">`;
+      html += `<th style="padding:10px; border-bottom:1px solid var(--border);">Matière</th>`;
+      html += `<th style="padding:10px; border-bottom:1px solid var(--border);">Date</th>`;
+      html += `<th style="padding:10px; border-bottom:1px solid var(--border);">Moyenne</th>`;
+      html += `<th style="padding:10px; border-bottom:1px solid var(--border);">Note de l'élève</th>`;
+      html += `</tr></thead><tbody>`;
+
+      eleve.detailsNotes.forEach(d => {
+        let styleNote = d.noteSur20 < 10 ? 'color: #991b1b; font-weight: bold;' : 'color: #166534; font-weight: bold;';
+        html += `<tr style="border-bottom:1px solid var(--border);">`;
+        html += `<td style="padding:10px;"><span class="badge-tag">${d.matiere}</span></td>`;
+        html += `<td style="padding:10px;">${d.date}</td>`;
+        html += `<td style="padding:10px;"><b>${d.moyenneClasse}</b></td>`;
+        html += `<td style="padding:10px; ${styleNote}">${d.noteBrute} (${d.noteSur20.toFixed(2)}/20)</td>`;
+        html += `</tr>`;
+      });
+      html += `</tbody></table></div>`;
+
+      document.getElementById('modalDetailResultatsContent').innerHTML = html;
+      document.getElementById('modalDetailResultatsEleve').classList.add('active');
+    }
+
+    function fermerDetailResultatsEleve() {
+      document.getElementById('modalDetailResultatsEleve').classList.remove('active');
+    }
+
+    function ouvrirGraphiqueEleveParNom(nomPrenom) {
+      const eleve = donneesResultatsAnalyseActuelle.find(e => e.nomPrenom === nomPrenom);
+      if (!eleve) return;
+
+      document.getElementById('modalDetailResultatsEleve').classList.remove('active');
+      document.getElementById('modalGraphiqueEleve').classList.add('active');
+      document.getElementById('modalGraphiqueTitle').textContent = `Trajectoire : ${eleve.nomPrenom}`;
+      
+      window.donneesGraphiqueActuel = eleve.detailsNotes;
+      tracerGraphique(window.donneesGraphiqueActuel, null);
+    }
+
+    function fermerModalGraphique() {
+      document.getElementById('modalGraphiqueEleve').classList.remove('active');
+    }
+
+    function tracerGraphique(data, pointSurvole) {
+      const canvas = document.getElementById('canvasTrajectoire');
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const padding = 50;
+      const width = canvas.width - 2 * padding;
+      const height = canvas.height - 2 * padding;
+
+      if (!data || data.length === 0) return;
+
+      const times = data.map(d => d.timestamp);
+      const minT = Math.min(...times);
+      const maxT = Math.max(...times);
+      const rangeT = maxT - minT || 1;
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padding, padding);
+      ctx.lineTo(padding, canvas.height - padding);
+      ctx.lineTo(canvas.width - padding, canvas.height - padding);
+      ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px sans-serif';
+      ctx.textAlign = 'right';
+      for (let i = 0; i <= 20; i += 5) {
+        let y = canvas.height - padding - (i / 20) * height;
+        ctx.fillText(i, padding - 8, y + 4);
+        ctx.beginPath();
+        ctx.moveTo(padding - 4, y);
+        ctx.lineTo(padding, y);
+        ctx.stroke();
+      }
+
+      graphiquePointsActuels = data.map((d) => ({
+        x: padding + ((d.timestamp - minT) / rangeT) * width,
+        y: canvas.height - padding - (d.noteSur20 / 20) * height,
+        matiere: d.matiere,
+        date: d.date,
+        noteSur20: d.noteSur20
+      }));
+
+      const n = data.length;
+      let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+      data.forEach((d) => {
+        let x = d.timestamp;
+        let y = d.noteSur20;
+        sumX += x; sumY += y; sumXY += x * y; sumX2 += x * x;
+      });
+      
+      let denom = (n * sumX2 - sumX * sumX);
+      if (denom !== 0) {
+        let a = (n * sumXY - sumX * sumY) / denom;
+        let b = (sumY - a * sumX) / n;
+
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        let x1 = padding;
+        let y1 = canvas.height - padding - ((a * minT + b) / 20) * height;
+        let x2 = canvas.width - padding;
+        let y2 = canvas.height - padding - ((a * maxT + b) / 20) * height;
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      graphiquePointsActuels.forEach(p => {
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+
+      if (pointSurvole) {
+        ctx.strokeStyle = '#2563eb';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(pointSurvole.x, pointSurvole.y, 9, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const texteLigne1 = `${pointSurvole.matiere} (${pointSurvole.date})`;
+        const texteLigne2 = `Note : ${pointSurvole.noteSur20.toFixed(2)} / 20`;
+        ctx.font = '12px sans-serif';
+        const w1 = ctx.measureText(texteLigne1).width;
+        const w2 = ctx.measureText(texteLigne2).width;
+        const boxWidth = Math.max(w1, w2) + 16;
+        const boxHeight = 38;
+        
+        let boxX = pointSurvole.x + 12;
+        let boxY = pointSurvole.y - 40;
+        if (boxX + boxWidth > canvas.width - padding) boxX = pointSurvole.x - boxWidth - 12;
+        if (boxY < padding) boxY = pointSurvole.y + 12;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+        ctx.fillRect(boxX, boxY, boxWidth, boxHeight);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(boxX, boxY, boxWidth, boxHeight);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'left';
+        ctx.fillText(texteLigne1, boxX + 8, boxY + 15);
+        ctx.fillText(texteLigne2, boxX + 8, boxY + 30);
+      }
+    }
+
+    function ouvrirModalAnalyse(typeView) {
+      modalTypeActif = typeView;
+      document.getElementById('wrapperCurseurPériode').style.display = 'block';
+      document.getElementById('checkLierCurseurs').checked = curseursLies;
+      
+      const actifCurseur = typeView === 'absences_retards' ? curseurAbsences : curseurResultats;
+      document.getElementById('sliderMin').value = actifCurseur.min;
+      document.getElementById('sliderMax').value = actifCurseur.max;
+
+      mettreAJourCurseur();
+      document.getElementById('modalAnalyseView').classList.add('active');
+    }
+
+    function fermerModalAnalyse() { document.getElementById('modalAnalyseView').classList.remove('active'); }
+    function detecterSeparateur(l) { return l.includes(';') ? ';' : (l.includes('\t') ? '\t' : ','); }
+    function viderSaisie(id) { document.getElementById(id).value = ''; }
+
+    // --- FONCTIONS DE RECHERCHE INDIVIDUELLE (Élèves actifs uniquement & sans ligne "Sortie") ---
+    function gererSaisieRecherche(valeur) {
+      const query = valeur.toLowerCase().trim();
+      const listContainer = document.getElementById('searchSuggestionsList');
+      const containerFiche = document.getElementById('containerFicheEleve');
+      const wrapperCurseurR = document.getElementById('wrapperRechercheCurseur');
+
+      if (!query || query.length < 1) {
+        listContainer.style.display = 'none';
+        listContainer.innerHTML = '';
+        containerFiche.style.display = 'none';
+        wrapperCurseurR.style.display = 'none';
+        eleveSelectionneRecherche = null;
+        return;
+      }
+
+      const resultatsMatch = listeEleves.filter(e => {
+        const estSorti = e.dateSortie && e.dateSortie !== '-';
+        if (estSorti) return false;
+        const nomComplet = `${e.nom} ${e.prenom}`.toLowerCase();
+        const prenomNom = `${e.prenom} ${e.nom}`.toLowerCase();
+        return nomComplet.includes(query) || prenomNom.includes(query);
+      }).slice(0, 10);
+
+      if (resultatsMatch.length === 0) {
+        listContainer.style.display = 'block';
+        listContainer.innerHTML = `<div class="search-suggestion-item" style="color:var(--text-muted); cursor:default;">Aucun élève actif trouvé</div>`;
+        return;
+      }
+
+      let html = '';
+      resultatsMatch.forEach(e => {
+        html += `<div class="search-suggestion-item" onclick="selectionnerEleveRecherche('${e.nom.replace(/'/g, "\\'")}', '${e.prenom.replace(/'/g, "\\'")}')">
+          <span><b>${e.nom.toUpperCase()}</b> ${e.prenom}</span>
+          <span class="badge-tag" style="background:#e0f2fe; color:#0369a1;">${e.classe}</span>
+        </div>`;
+      });
+      listContainer.innerHTML = html;
+      listContainer.style.display = 'block';
+    }
+
+    function selectionnerEleveRecherche(nom, prenom) {
+      document.getElementById('inputRechercheNom').value = `${nom.toUpperCase()} ${prenom}`;
+      document.getElementById('searchSuggestionsList').style.display = 'none';
+      eleveSelectionneRecherche = { nom, prenom };
+      document.getElementById('wrapperRechercheCurseur').style.display = 'block';
+      afficherFicheCompleteEleve(nom, prenom);
+    }
+
+    function afficherFicheCompleteEleve(nom, prenom) {
+      const container = document.getElementById('containerFicheEleve');
+      const nomCompletCherche = `${nom} ${prenom}`.toLowerCase().trim();
+
+      const eleve = listeEleves.find(e => `${e.nom} ${e.prenom}`.toLowerCase().trim() === nomCompletCherche);
+      if (!eleve) {
+        container.innerHTML = `<p class="empty-state">Élève introuvable.</p>`;
+        container.style.display = 'block';
+        return;
+      }
+
+      const tMin = DATE_DEBUT_ANNEE + (curseurRecherche.min * 86400000);
+      const tMax = DATE_DEBUT_ANNEE + (curseurRecherche.max * 86400000);
+
+      let notesEleve = donneesResultats.filter(r => `${r.nom} ${r.prenom}`.toLowerCase().trim() === nomCompletCherche && estDateDansIntervalle(r.date, tMin, tMax));
+      let sommeNotes = 0;
+      let notesFormattees = [];
+      notesEleve.forEach(r => {
+        let noteNum = parseFloat(r.note.toString().replace(',', '.'));
+        if (!isNaN(noteNum)) {
+          sommeNotes += noteNum;
+          notesFormattees.push({
+            matiere: r.matiere,
+            date: r.date,
+            moyenneClasse: r.moyenne,
+            noteSur20: noteNum,
+            noteBrute: r.noteBrute,
+            timestamp: parserDateEnTimestamp(r.date)
+          });
+        }
+      });
+
+      notesFormattees.sort((a, b) => a.timestamp - b.timestamp);
+      let moyenneGenerale = notesFormattees.length > 0 ? (sommeNotes / notesFormattees.length) : '-';
+      let tauxReussite = notesFormattees.length > 0 ? Math.round((notesFormattees.filter(s => s.noteSur20 >= 10).length / notesFormattees.length) * 100) : '-';
+      let pente = calculerPenteRegression(notesFormattees);
+      let penteAffichage = notesFormattees.length >= 2 ? (pente >= 0 ? `+${pente.toFixed(2)}` : pente.toFixed(2)) : 'N/A';
+
+      let statutLibelle = '🟢 Suivi';
+      let statutStyle = 'background-color: #f0fdf4; color: #166534; border: 1px solid #bbf7d0;';
+      if (typeof moyenneGenerale === 'number') {
+        if (moyenneGenerale < 8 || (moyenneGenerale >= 8 && moyenneGenerale < 10 && pente < 0)) {
+          statutLibelle = '🔴 Critique';
+          statutStyle = 'background-color: #fef2f2; color: #991b1b; border: 1px solid #fecaca; font-weight:bold;';
+        } else if ((moyenneGenerale >= 8 && moyenneGenerale < 10 && pente >= 0) || (moyenneGenerale >= 10 && moyenneGenerale < 12 && pente < 0)) {
+          statutLibelle = '🟠 Vigilance';
+          statutStyle = 'background-color: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; font-weight:bold;';
+        } else if (moyenneGenerale > 10 && pente > 0) {
+          statutLibelle = '⭐ Progrès';
+          statutStyle = 'background-color: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-weight:bold;';
+        }
+      }
+
+      let absencesEleve = donneesAbsences.filter(a => a.nomPrenom.toLowerCase().trim() === nomCompletCherche && estDateDansIntervalle(a.date, tMin, tMax));
+      let totalDemiJ = absencesEleve.reduce((acc, curr) => acc + curr.nbDemiJournee, 0);
+      let totalHCours = absencesEleve.reduce((acc, curr) => acc + curr.hCours, 0);
+
+      let punitionsEleve = donneesPunitions.filter(p => p.nomPrenom.toLowerCase().trim() === nomCompletCherche);
+      let totalPunitions = punitionsEleve.reduce((acc, curr) => acc + curr.punitions, 0);
+
+      let html = `<div class="card" style="border-top: 4px solid var(--primary);">`;
+      html += `<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">`;
+      html += `<div>`;
+      html += `<h3 style="font-size: 1.35rem; font-weight: 700;">${eleve.nom.toUpperCase()} ${eleve.prenom}</h3>`;
+      html += `<p style="color: var(--text-muted); font-size: 0.9rem;">Classe : <b>${eleve.classe}</b></p>`;
+      html += `</div>`;
+      html += `<div><span class="badge-tag" style="${statutStyle} padding: 6px 12px; border-radius: 8px; font-size: 0.95rem;">${statutLibelle}</span></div>`;
+      html += `</div>`;
+
+      html += `<div class="eleve-fiche-grid">`;
+      
+      // Boîte 1: Infos administratives (Sans la ligne Sortie)
+      html += `<div class="fiche-box">`;
+      html += `<h4>👤 Informations administratives</h4>`;
+      html += `<div class="fiche-line"><span>Âge :</span> <b>${calculerAge(eleve.dateNaissance)}</b></div>`;
+      html += `<div class="fiche-line"><span>Sexe :</span> <b>${eleve.sexe}</b></div>`;
+      html += `<div class="fiche-line"><span>Redoublement :</span> <b>${eleve.redoublement}</b></div>`;
+      html += `<div class="fiche-line"><span>Bourses :</span> <b>${eleve.bourses}</b></div>`;
+      html += `</div>`;
+
+      html += `<div class="fiche-box">`;
+      html += `<h4>📊 Indicateurs scolaires (Période)</h4>`;
+      html += `<div class="fiche-line"><span>Moyenne générale :</span> <b>${typeof moyenneGenerale === 'number' ? moyenneGenerale.toFixed(2) + ' / 20' : '-'}</b></div>`;
+      html += `<div class="fiche-line"><span>Taux de réussite (≥10) :</span> <b>${tauxReussite !== '-' ? tauxReussite + '%' : '-'}</b></div>`;
+      html += `<div class="fiche-line"><span>Tendance (pente) :</span> <b>${penteAffichage}</b></div>`;
+      html += `<div class="fiche-line"><span>Évaluations (période) :</span> <b>${notesFormattees.length}</b></div>`;
+      html += `</div>`;
+
+      html += `<div class="fiche-box">`;
+      html += `<h4>⚠️ Vie scolaire & Discipline (Période)</h4>`;
+      html += `<div class="fiche-line"><span>Total absences :</span> <b>${totalDemiJ} demi-j. (${totalHCours.toFixed(1)}h)</b></div>`;
+      html += `<div class="fiche-line"><span>Total punitions :</span> <b>${totalPunitions}</b></div>`;
+      html += `</div>`;
+
+      html += `</div>`;
+
+      html += `<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px; margin-top: 16px;">`;
+      
+      html += `<div>`;
+      html += `<h4 style="font-size: 1rem; font-weight: 600; margin-bottom: 8px;">Notes sur la période (${notesFormattees.length})</h4>`;
+      if (notesFormattees.length > 0) {
+        html += `<div style="max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">`;
+        html += `<table style="width:100%; border-collapse:collapse; font-size:0.85rem;">`;
+        html += `<tr style="background:#f8fafc; text-align:left;"><th style="padding:8px;">Matière</th><th style="padding:8px;">Date</th><th style="padding:8px;">Note</th></tr>`;
+        notesFormattees.forEach(n => {
+          let styleNote = n.noteSur20 < 10 ? 'color: #991b1b; font-weight: bold;' : 'color: #166534; font-weight: bold;';
+          html += `<tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;">${n.matiere}</td><td style="padding:8px;">${n.date}</td><td style="padding:8px; ${styleNote}">${n.noteSur20.toFixed(2)}/20</td></tr>`;
+        });
+        html += `</table></div>`;
+      } else {
+        html += `<p style="font-size: 0.85rem; color: var(--text-muted); font-style: italic;">Aucune note sur cette période.</p>`;
+      }
+      html += `</div>`;
+
+      html += `<div>`;
+      html += `<h4 style="font-size: 1rem; font-weight: 600; margin-bottom: 8px;">Absences sur la période (${absencesEleve.length})</h4>`;
+      if (absencesEleve.length > 0) {
+        html += `<div style="max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">`;
+        html += `<table style="width:100%; border-collapse:collapse; font-size:0.85rem;">`;
+        html += `<tr style="background:#f8fafc; text-align:left;"><th style="padding:8px;">Nature</th><th style="padding:8px;">Date</th><th style="padding:8px;">Justifié ?</th></tr>`;
+        absencesEleve.forEach(a => {
+          html += `<tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;">${a.nature}</td><td style="padding:8px;">${a.date}</td><td style="padding:8px;"><b>${a.justificatif}</b></td></tr>`;
+        });
+        html += `</table></div>`;
+      } else {
+        html += `<p style="font-size: 0.85rem; color: var(--text-muted); font-style: italic;">Aucune absence sur cette période.</p>`;
+      }
+      html += `</div>`;
+
+      html += `</div>`;
+      html += `</div>`;
+
+      container.innerHTML = html;
+      container.style.display = 'block';
+    }
+  </script>
+</body>
+</html>
