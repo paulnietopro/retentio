@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Retentio - Lutter contre le décrochage scolaire</title>
+  <title>Retentio V2 - Lutter contre le décrochage scolaire</title>
   <style>
     :root {
       --primary: #2563eb;
@@ -155,7 +155,7 @@
 
     textarea:focus { border-color: var(--primary); }
 
-    input[type="text"], input[type="number"], select {
+    input[type="text"], input[type="number"], input[type="password"], select {
       padding: 10px 14px;
       font-size: 0.9rem;
       border: 1px solid var(--border);
@@ -171,7 +171,7 @@
       cursor: not-allowed;
     }
 
-    .btn-group { display: flex; gap: 12px; }
+    .btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
 
     .btn {
       padding: 10px 18px;
@@ -290,10 +290,10 @@
 
     tr:hover td { background-color: #f8fafc; }
     tr.row-sorti { opacity: 0.55; background-color: #f1f5f9; }
-    
+
     tr.clickable-row { cursor: pointer; }
     tr.clickable-row:hover td { background-color: #dbeafe !important; }
-    
+
     tr.row-boursier td { background-color: #fef9c3 !important; }
     tr.row-boursier:hover td { background-color: #fef08a !important; }
 
@@ -552,6 +552,40 @@
       color: var(--text-muted);
       text-align: center;
     }
+
+    /* V2 : rapport de correspondance */
+    .warning-banner {
+      margin-top: 8px;
+      padding: 10px 14px;
+      background: #fff7ed;
+      border: 1px solid #ffedd5;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      color: #9a3412;
+    }
+
+    /* V2 : barres de décomposition du score */
+    .score-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 0.8rem; }
+    .score-bar-label { width: 190px; color: var(--text-main); flex-shrink: 0; }
+    .score-bar-track { flex: 1; height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; }
+    .score-bar-fill { height: 100%; background: var(--primary); }
+    .score-bar-value { width: 80px; text-align: right; color: var(--text-muted); flex-shrink: 0; }
+
+    /* V2 : paramètres */
+    .fieldset-params { border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 16px; }
+    .fieldset-params legend { font-weight: 600; font-size: 0.85rem; padding: 0 6px; color: var(--primary); }
+    .params-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .params-grid label { font-size: 0.78rem; display: block; margin-bottom: 4px; color: var(--text-muted); }
+    .params-grid input[type="number"] { width: 100%; }
+
+    /* V2 : impression */
+    #zoneImpression { display: none; }
+    @media print {
+      body * { visibility: hidden; }
+      #zoneImpression, #zoneImpression * { visibility: visible; }
+      #zoneImpression { display: block !important; position: absolute; left: 0; top: 0; width: 100%; padding: 10px; }
+      .no-print { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -559,17 +593,17 @@
   <div class="container">
     <header>
       <div>
-        <h1>Retentio - Lutter contre le décrochage scolaire</h1>
-        <p>Application d'aide aux personnels d'encadrement et d'éducation d'un EPLE pour lutter contre le décrochage scolaire</p>
+        <h1>Retentio V2 - Lutter contre le décrochage scolaire</h1>
+        <p>Application d'aide aux personnels d'encadrement et d'éducation d'un EPLE pour lutter contre le décrochage scolaire — score de risque composite, sécurité renforcée.</p>
       </div>
 
       <div class="header-actions">
         <div class="btn-group">
-          <button class="btn btn-success" onclick="sauvegarderSession()">💾 Sauvegarder</button>
+          <button class="btn btn-success" onclick="sauvegarderSession()">🔒 Sauvegarder (chiffré)</button>
           <button class="btn btn-success" onclick="document.getElementById('fileSessionInput').click()">📂 Charger</button>
-          <input type="file" id="fileSessionInput" accept=".json" onchange="chargerSession(event)">
+          <input type="file" id="fileSessionInput" accept=".json,.retentio" onchange="chargerSession(event)">
         </div>
-        
+
         <button class="btn btn-secondary" style="width: 100%; justify-content: center;" onclick="ouvrirModalParametres()">
           ⚙️ Paramètres <span id="badgeAnneeEnCours" style="font-size:0.75rem; background:var(--primary); color:white; padding:2px 6px; border-radius:10px; margin-left:4px;">2026-2027</span>
         </button>
@@ -592,7 +626,7 @@
 
         <div class="notice-section">
           <h3>1. Paramétrage initial</h3>
-          <p>Avant d'importer vos données, veillez à sélectionner l'année scolaire de référence en cours dans le menu <b>Paramètres</b> accessible depuis l'en-tête de l'application.</p>
+          <p>Avant d'importer vos données, veillez à sélectionner l'année scolaire de référence en cours dans le menu <b>Paramètres</b> accessible depuis l'en-tête de l'application. Vous pouvez également y ajuster la pondération du score de risque (voir section 6).</p>
         </div>
 
         <div class="notice-section">
@@ -609,6 +643,7 @@
             <li>Redoublant</li>
             <li>Bourses</li>
             <li>Date de sortie</li>
+            <li><b>Identifiant National Élève (INE)</b> — colonne optionnelle mais fortement recommandée : elle seule garantit qu'un élève homonyme ne sera jamais confondu avec un autre lors du croisement des indicateurs.</li>
           </ul>
           <p>Validez l'affichage, puis copiez les données dans le presse-papiers (format CSV) avant de les coller dans la zone dédiée de l'application.</p>
         </div>
@@ -621,6 +656,7 @@
             <li><b>Résultats :</b> <code>Notes > Relevé de notes > Consultation</code>. Choisissez l'option <i>« Tous les devoirs »</i>, puis accédez à <code>Imports/Exports > TXT/CSV/XML > Exporter un fichier texte</code> (Type de données : <i>Notes par devoir</i>). Via la clé à molette, sélectionnez les colonnes : <i>Élève - Nom, Élève - Prénom, Matière, Date, Commentaire, Barème de notation, Moyenne, Médiane, Note</i>. Exportez au format CSV et versez le fichier dans l'application.</li>
             <li><b>Punitions :</b> <code>Discipline > Punitions > Saisir des punitions</code>. Via la clé à molette, configurez l'affichage sur : <i>Nom, Classe, Nombre total de punitions de l'élève</i>. Collez le CSV correspondant.</li>
           </ul>
+          <p>Ces trois fichiers ne contiennent que le nom et le prénom de l'élève (pas d'INE). L'application les rattache automatiquement à la liste des élèves via une correspondance de nom tolérante aux accents et à la casse. Si un nom ne correspond à aucun élève, ou correspond à plusieurs élèves homonymes, la ligne est <b>conservée mais explicitement signalée</b> (⚠️ / ❓) et exclue du calcul du score, plutôt que rattachée au hasard.</p>
         </div>
 
         <div class="notice-section">
@@ -628,21 +664,39 @@
           <p>L'onglet <b>Analyse</b> est conçu pour structurer le repérage des élèves fragilisés au sein de l'établissement :</p>
           <ul>
             <li><b>Filtrage par classe et volume :</b> Vous pouvez sélectionner une ou plusieurs classes et définir un seuil d'élèves prioritaires, ou cocher l'option <i>« Tous les élèves de l'établissement »</i> pour couvrir l'ensemble des effectifs actifs.</li>
-            <li><b>Vues d'analyse croisées :</b> L'outil propose deux prismes complémentaires — la <i>Vue Absences & Retards</i> et la <i>Vue Résultats</i>. Le postulat méthodologique repose sur le fait que le suivi des absences ne suffit pas : croiser l'absentéisme avec les résultats scolaires est indispensable pour identifier les signaux faibles.</li>
+            <li><b>Vue Risque Global (recommandée) :</b> combine absences non justifiées, absences justifiées, retards répétés, résultats, tendance des notes, devoirs non rendus / non notés, punitions, redoublement et concentration des absences sur une matière en un score unique de 0 à 100, pondérable dans les Paramètres.</li>
+            <li><b>Vues complémentaires :</b> la <i>Vue Absences & Retards</i> et la <i>Vue Résultats</i> restent disponibles comme lectures mono-indicateur, utiles pour comprendre ce qui compose le score global.</li>
             <li><b>Curseur temporel :</b> Un curseur interactif permet d'ajuster dynamiquement l'analyse sur la période de votre choix.</li>
-            <li><b>Indicateurs et Statuts :</b> 
-              <ul>
-                <li>Dans la vue des absences, le volume s'exprime en demi-journées, complété entre parenthèses par le nombre d'heures d'enseignement manquées. Un clic sur un élève affiche le détail chronologique.</li>
-                <li>Dans la vue des résultats, l'analyse intègre la moyenne sur la période, le taux de réussite (pourcentage de notes supérieures ou égales à 10/20) et la tendance (calculée par régression linéaire sur le nuage de points notes/dates).</li>
-                <li>La colonne <i>Statut</i> attribue un niveau d'alerte (<i>Critique, Vigilance, Suivi, Progrès</i>) fondé sur ces dynamiques croisées, tout en signalant distinctement les élèves boursiers et redoublants.</li>
-              </ul>
-            </li>
           </ul>
         </div>
 
         <div class="notice-section">
           <h3>5. Recherche individuelle et accompagnement pédagogique</h3>
-          <p>L'onglet <b>Recherche individuelle</b> offre une synthèse holistique du parcours de l'élève en croisant l'absentéisme, les résultats scolaires et la discipline, filtrable par période grâce au curseur temporel dédié. Cet outil constitue un support d'aide à la décision précieux pour les équipes pédagogiques lors des bilans de vie de classe, des commissions éducatives ou des entretiens avec les familles.</p>
+          <p>L'onglet <b>Recherche individuelle</b> offre une synthèse holistique du parcours de l'élève (absentéisme, résultats, discipline, score de risque détaillé), filtrable par période. Elle inclut désormais un <b>plan d'action</b> (contact famille, entretien, commission éducative...) et un <b>historique du statut</b> dans le temps.</p>
+        </div>
+
+        <div class="notice-section">
+          <h3>6. Score de risque : méthode et limites</h3>
+          <p>Le score agrège des points plafonnés par indicateur (pondération réglable dans Paramètres). Il ne remplace pas le jugement professionnel de l'équipe pédagogique : c'est un outil de priorisation, pas un verdict. La qualité boursier n'entre volontairement pas dans le calcul du score (pour éviter d'associer un critère socio-économique à une note de « risque ») ; elle reste affichée à titre d'information contextuelle, tout comme le redoublement, qui lui est utilisé comme facteur de trajectoire scolaire.</p>
+          <p>Trois indicateurs complémentaires sont pris en compte depuis cette mise à jour :</p>
+          <ul>
+            <li><b>Retards répétés :</b> comptés indépendamment du volume d'heures d'absence, car un désengagement peut se traduire par des retards fréquents sans jamais donner lieu à une absence complète.</li>
+            <li><b>Devoirs non rendus / non notés :</b> le taux d'évaluations sans note exploitable sur la période, plutôt que la seule moyenne des notes obtenues — un décrochage commence souvent par l'arrêt du travail rendu, avant même que les notes ne baissent. Cet indicateur est approximatif : une évaluation sans note peut aussi correspondre à une dispense ou à une absence déjà comptabilisée ailleurs.</li>
+            <li><b>Concentration des absences/retards sur une matière :</b> signale qu'une part importante des événements d'un élève concerne une seule matière (seuils réglables), ce qui peut évoquer un évitement plutôt qu'un désengagement général. C'est un signal à vérifier avec l'équipe pédagogique, pas une conclusion en soi.</li>
+          </ul>
+          <p><b>🟣 Statut « Décrochage avéré » :</b> un élève très absent mais qui continue de recevoir des notes moyennes ou mauvaises reste détecté par les composantes ci-dessus. En revanche, un élève qui a cessé de venir n'est le plus souvent <i>plus du tout évalué</i> : ses composantes « résultats », « tendance » et « devoirs non rendus » retombent alors à zéro par manque de données, ce qui sous-évaluait artificiellement son score. L'application compare le nombre d'évaluations de chaque élève à la médiane de sa classe sur la même période (ou à la médiane de l'établissement si la classe manque elle-même de données, par exemple en tout début d'année) : si un élève cumule une forte absence — <b>justifiée ou non justifiée, l'une comme l'autre pouvant traduire une déscolarisation de fait</b> — et un nombre d'évaluations très inférieur à celui de ses camarades, son score est automatiquement porté au maximum (100) et son statut devient « 🟣 Décrochage avéré », au-dessus de Critique. Ce choix privilégie volontairement le repérage à la précaution : une absence prolongée pour raison médicale légitime peut déclencher l'alerte elle aussi, à charge pour l'équipe éducative de l'écarter après vérification dans la fiche de l'élève — c'est préférable à l'inverse, qui reviendrait à laisser passer un décrochage réel. Les seuils (nombre de demi-journées de référence, écart à la médiane requis, taille minimale de l'échantillon) sont réglables dans Paramètres.</p>
+          <p>Un instantané (bouton « 📌 Enregistrer un instantané » dans l'onglet Analyse) permet de conserver une trace datée du score de chaque élève, consultable ensuite dans sa fiche individuelle.</p>
+          <button class="btn btn-secondary" onclick="ouvrirModalMethodeCalcul()">📐 Méthode de calcul</button>
+        </div>
+
+        <div class="notice-section">
+          <h3>7. Confidentialité et RGPD</h3>
+          <p><b>Finalité :</b> repérage précoce des élèves en risque de décrochage scolaire, à l'usage exclusif des personnels de direction et d'éducation de l'établissement.</p>
+          <p><b>Données traitées :</b> identité, classe, absences (y compris motif de santé), résultats scolaires, punitions, situation de boursier et de redoublement — ces deux dernières catégories, ainsi que la santé, sont des données sensibles au sens du RGPD.</p>
+          <p><b>Traitement :</b> l'application fonctionne entièrement dans le navigateur, sans serveur ni envoi de données à un tiers. Rien n'est transmis hors de cet ordinateur.</p>
+          <p><b>Conservation :</b> aucune donnée n'est conservée automatiquement d'une session à l'autre. Les exports de sauvegarde sont chiffrés (voir ci-dessous) ; il vous appartient de définir une durée de conservation conforme à la politique de votre établissement et de supprimer les fichiers obsolètes.</p>
+          <p><b>Sécurité :</b> tout export est chiffré par mot de passe (AES-256, dérivé par PBKDF2). Sans ce mot de passe, le fichier est illisible. Le mot de passe n'est jamais stocké par l'application : en cas de perte, les données ne sont pas récupérables.</p>
+          <p>Un <b>mode d'affichage anonymisé</b> (Paramètres) remplace les noms par des identifiants neutres à l'écran, utile en réunion ou lors d'une projection. Un bouton de <b>purge</b> permet d'effacer immédiatement toutes les données de la session en cours.</p>
         </div>
 
         <div class="legal-notice">
@@ -657,11 +711,11 @@
       <div class="card">
         <div class="card-title">Importer la liste des élèves</div>
         <div class="card-subtitle">
-          Collez votre export CSV au format : <code>Nom;Prénom;Né(e) le;Sexe;Classe;Redoublement;Bourses;Date de sortie</code>
+          Collez votre export CSV au format : <code>Nom;Prénom;Né(e) le;Sexe;Classe;Redoublement;Bourses;Date de sortie;INE (optionnel)</code>
         </div>
-        
-        <textarea id="csvInput" placeholder="Nom;Prénom;Né(e) le;Sexe;Classe;Redoublement;Bourses;Date de sortie&#10;DUPONT;Lucas;14/05/2010;M;3EME 1;R;BOURSE NATIONALE;&#10;BENALI;Yasmine;22/11/2009;F;3EME 2;;BOURSE NATIONALE;15/01/2026&#10;MARTIN;Thomas;03/01/2010;M;3EME 1;;;"></textarea>
-        
+
+        <textarea id="csvInput" placeholder="Nom;Prénom;Né(e) le;Sexe;Classe;Redoublement;Bourses;Date de sortie;INE&#10;DUPONT;Lucas;14/05/2010;M;3EME 1;R;BOURSE NATIONALE;;1234567890A&#10;BENALI;Yasmine;22/11/2009;F;3EME 2;;BOURSE NATIONALE;15/01/2026;&#10;MARTIN;Thomas;03/01/2010;M;3EME 1;;;;"></textarea>
+
         <div class="btn-group">
           <button class="btn btn-primary" onclick="chargerEleves()">Importer les élèves</button>
           <button class="btn btn-secondary" onclick="viderSaisie('csvInput')">Effacer</button>
@@ -721,8 +775,9 @@
             <div class="card-title" style="margin: 0;">Événements d'absences et retards enregistrés <span id="titreNbAbsences" style="font-weight: 500; color: var(--text-muted);">(0)</span></div>
             <span class="badge-count" id="totalAbsences">0 entrée</span>
           </div>
+          <div id="rapportAssocAbsences"></div>
 
-          <div class="virtual-table-wrapper" id="wrapperAbsences" onscroll="rendreVirtualTable('absences')">
+          <div class="virtual-table-wrapper" id="wrapperAbsences" onscroll="rendreVirtualTable('absences')" style="margin-top:12px;">
             <div class="virtual-phantom" id="phantomAbsences"></div>
             <table class="virtual-table">
               <thead>
@@ -772,8 +827,9 @@
             <div class="card-title" style="margin: 0;">Résultats extraits <span id="titreNbResultats" style="font-weight: 500; color: var(--text-muted);">(0)</span></div>
             <span class="badge-count" id="totalResultats">0 ligne</span>
           </div>
+          <div id="rapportAssocResultats"></div>
 
-          <div class="virtual-table-wrapper" id="wrapperResultats" onscroll="rendreVirtualTable('resultats')">
+          <div class="virtual-table-wrapper" id="wrapperResultats" onscroll="rendreVirtualTable('resultats')" style="margin-top:12px;">
             <div class="virtual-phantom" id="phantomResultats"></div>
             <table class="virtual-table">
               <thead>
@@ -813,8 +869,9 @@
             <div class="card-title" style="margin: 0;">Punitions enregistrées <span id="titreNbPunitions" style="font-weight: 500; color: var(--text-muted);">(0)</span></div>
             <span class="badge-count" id="totalPunitions">0 entrée</span>
           </div>
+          <div id="rapportAssocPunitions"></div>
 
-          <div class="virtual-table-wrapper" id="wrapperPunitions" onscroll="rendreVirtualTable('punitions')">
+          <div class="virtual-table-wrapper" id="wrapperPunitions" onscroll="rendreVirtualTable('punitions')" style="margin-top:12px;">
             <div class="virtual-phantom" id="phantomPunitions"></div>
             <table class="virtual-table">
               <thead>
@@ -837,7 +894,7 @@
       <div class="card">
         <div class="card-title">Analyse prioritaire des élèves</div>
         <div class="card-subtitle">Sélectionnez les classes à inclure et définissez le nombre d'élèves à afficher dans les listes.</div>
-        
+
         <div class="classes-filter-container">
           <div class="classes-header-actions">
             <span style="font-weight: 600; font-size: 0.9rem; color: var(--text-main);">Classes à inclure :</span>
@@ -860,17 +917,22 @@
             <input type="checkbox" id="checkTousEleves" onchange="basculerTousElevesEtablissement(this)" style="cursor: pointer; width: 16px; height: 16px; accent-color: var(--primary);">
             <label for="checkTousEleves" style="cursor: pointer; user-select: none; font-weight: 500; font-size: 0.9rem;">Tous les élèves de l'établissement</label>
           </div>
+          <button class="btn btn-success" onclick="enregistrerInstantane()">📌 Enregistrer un instantané (historique)</button>
         </div>
       </div>
 
       <div class="views-grid" id="viewsGrid">
+        <div class="view-card-btn" onclick="ouvrirModalAnalyse('risque_global')" style="border-color: var(--primary);">
+          <h3>🎯 Vue Risque Global <span>➔</span></h3>
+          <p>Score composite (absences non justifiées, résultats, discipline, redoublement) — vue de priorisation recommandée.</p>
+        </div>
         <div class="view-card-btn" onclick="ouvrirModalAnalyse('absences_retards')">
           <h3>⏱️ Vue Absences & Retards <span>➔</span></h3>
           <p>Consulter le cumul des heures d'absences et retards par élève.</p>
         </div>
         <div class="view-card-btn" onclick="ouvrirModalAnalyse('resultats')">
           <h3>📈 Vue Résultats <span>➔</span></h3>
-          <p>Analyser les résultats, tendances et statuts d'alerte par élève.</p>
+          <p>Analyser les résultats, tendances et statuts d'alerte (indicateur scolaire seul) par élève.</p>
         </div>
       </div>
     </section>
@@ -880,7 +942,7 @@
       <div class="card">
         <div class="card-title">🔍 Recherche individuelle d'un élève</div>
         <div class="card-subtitle">Tapez le nom ou le prénom d'un élève actif (sans date de sortie) pour afficher sa fiche complète et filtrer par période.</div>
-        
+
         <div class="search-autocomplete-container">
           <input type="text" id="inputRechercheNom" placeholder="Ex: DUPONT Lucas..." autocomplete="off" oninput="gererSaisieRecherche(this.value)" style="width: 100%;">
           <div id="searchSuggestionsList" class="search-suggestions-list"></div>
@@ -908,7 +970,7 @@
 
   <!-- MODALE PARAMÈTRES -->
   <div class="modal-overlay" id="modalParametres">
-    <div class="modal" style="max-width: 500px;">
+    <div class="modal" style="max-width: 640px;">
       <div class="modal-header">
         <div class="modal-title">⚙️ Paramètres de l'application</div>
         <button class="btn-close" onclick="fermerModalParametres()">&times;</button>
@@ -921,6 +983,54 @@
         <select id="selectAnneeScolaire" style="width: 100%;"></select>
       </div>
 
+      <fieldset class="fieldset-params">
+        <legend>🎯 Pondération du score de risque (points max.)</legend>
+        <div class="params-grid">
+          <div><label>Absences non justifiées</label><input type="number" id="inputPoidsAbsNJ" min="0" max="100"></div>
+          <div><label>Absences justifiées</label><input type="number" id="inputPoidsAbsJ" min="0" max="100"></div>
+          <div><label>Retards répétés</label><input type="number" id="inputPoidsRetards" min="0" max="100"></div>
+          <div><label>Résultats scolaires</label><input type="number" id="inputPoidsResultats" min="0" max="100"></div>
+          <div><label>Tendance des notes</label><input type="number" id="inputPoidsPente" min="0" max="100"></div>
+          <div><label>Devoirs non rendus / non notés</label><input type="number" id="inputPoidsDevoirsNonRendus" min="0" max="100"></div>
+          <div><label>Punitions / discipline</label><input type="number" id="inputPoidsPunitions" min="0" max="100"></div>
+          <div><label>Redoublement</label><input type="number" id="inputPoidsRedoublement" min="0" max="100"></div>
+          <div><label>Concentration sur une matière</label><input type="number" id="inputPoidsConcentration" min="0" max="100"></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset-params">
+        <legend>📏 Seuils de saturation & d'alerte</legend>
+        <div class="params-grid">
+          <div><label>Demi-j. non justifiées = risque max</label><input type="number" id="inputSeuilAbsNJ" min="1"></div>
+          <div><label>Retards = risque max</label><input type="number" id="inputSeuilRetards" min="1"></div>
+          <div><label>Punitions = risque max</label><input type="number" id="inputSeuilPunitions" min="1"></div>
+          <div><label>Taux de non-notation = risque max (0 à 1)</label><input type="number" id="inputSeuilTauxNonRendu" min="0.05" max="1" step="0.05"></div>
+          <div><label>Nb min. d'événements pour détecter une concentration</label><input type="number" id="inputSeuilMinConcentration" min="1"></div>
+          <div><label>% min. sur une matière pour détecter une concentration (0 à 1)</label><input type="number" id="inputSeuilPctConcentration" min="0.1" max="1" step="0.05"></div>
+          <div><label>Score ≥ → 🔴 Critique</label><input type="number" id="inputSeuilCritique" min="0" max="100"></div>
+          <div><label>Score ≥ → 🟠 Vigilance</label><input type="number" id="inputSeuilVigilance" min="0" max="100"></div>
+          <div><label>Score ≥ → 🟡 Suivi</label><input type="number" id="inputSeuilSuivi" min="0" max="100"></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset-params">
+        <legend>🟣 Détection d'une rupture de suivi pédagogique</legend>
+        <div class="params-grid">
+          <div><label>Demi-journées d'absence (toutes confondues) = référence</label><input type="number" id="inputSeuilRuptureAbsDemiJ" min="1"></div>
+          <div><label>% min. de cette référence pour être considéré « très absent » (0 à 1)</label><input type="number" id="inputSeuilRuptureAbs" min="0.1" max="1" step="0.05"></div>
+          <div><label>% max. d'évaluations vs médiane de classe (0 à 1)</label><input type="number" id="inputSeuilRuptureEval" min="0.05" max="1" step="0.05"></div>
+          <div><label>Médiane min. (classe, ou établissement en repli) pour activer la détection</label><input type="number" id="inputSeuilRuptureMediane" min="1"></div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset-params">
+        <legend>🔐 Confidentialité</legend>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; cursor:pointer; margin-bottom:12px;">
+          <input type="checkbox" id="checkModeAnonyme"> Mode anonymisé à l'affichage (utile en réunion / commission éducative)
+        </label>
+        <button type="button" class="btn btn-secondary" onclick="purgerDonneesSession()">🗑️ Purger toutes les données de cette session</button>
+      </fieldset>
+
       <div class="btn-group" style="justify-content: flex-end;">
         <button class="btn btn-secondary" onclick="fermerModalParametres()">Annuler</button>
         <button class="btn btn-primary" onclick="validerParametres()">Enregistrer</button>
@@ -928,9 +1038,42 @@
     </div>
   </div>
 
+  <!-- MODALE PASSPHRASE (chiffrement) -->
+  <div class="modal-overlay" id="modalPassphrase">
+    <div class="modal" style="max-width: 440px;">
+      <div class="modal-header">
+        <div class="modal-title" id="modalPassphraseTitle">🔒 Mot de passe</div>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">Les données élèves (absences, notes, santé, situation sociale) sont chiffrées. Sans ce mot de passe, le fichier est illisible — y compris par l'auteur de l'outil. Notez-le en lieu sûr.</p>
+      <input type="password" id="inputPassphrase" placeholder="Mot de passe" style="width:100%; margin-bottom:10px;">
+      <div id="groupeConfirmationPassphrase" style="display:none;">
+        <input type="password" id="inputPassphraseConfirm" placeholder="Confirmer le mot de passe" style="width:100%; margin-bottom:10px;">
+      </div>
+      <div id="erreurPassphrase" style="display:none; color:#991b1b; font-size:0.8rem; margin-bottom:10px;"></div>
+      <div class="btn-group" style="justify-content: flex-end;">
+        <button class="btn btn-secondary" onclick="annulerPassphrase()">Annuler</button>
+        <button class="btn btn-primary" onclick="validerPassphrase()">Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODALE : MÉTHODE DE CALCUL DU SCORE (exemples fictifs) -->
+  <div class="modal-overlay" id="modalMethodeCalcul">
+    <div class="modal" style="max-width: 900px;">
+      <div class="modal-header">
+        <div class="modal-title">📐 Méthode de calcul du score de risque</div>
+        <button class="btn-close" onclick="fermerModalMethodeCalcul()">&times;</button>
+      </div>
+      <div id="modalMethodeCalculContent"></div>
+      <div class="btn-group" style="justify-content: flex-end; margin-top: 16px;">
+        <button class="btn btn-secondary" onclick="fermerModalMethodeCalcul()">Fermer</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODALE VUES D'ANALYSE -->
   <div class="modal-overlay" id="modalAnalyseView">
-    <div class="modal" style="max-width: 1100px;">
+    <div class="modal" style="max-width: 1150px;">
       <div class="modal-header">
         <div class="modal-title" id="modalAnalyseTitle">Résultat de l'analyse</div>
         <button class="btn-close" onclick="fermerModalAnalyse()">&times;</button>
@@ -941,8 +1084,8 @@
           <span>📅 Période d'analyse sélectionnée :</span>
           <span id="labelDateRange" style="color: var(--primary);">01/09/2026 au 30/06/2027</span>
         </div>
-        
-        <div style="margin-bottom: 8px; font-size: 0.85rem; display: flex; align-items: center; gap: 6px;">
+
+        <div id="wrapperLierCurseurs" style="margin-bottom: 8px; font-size: 0.85rem; display: flex; align-items: center; gap: 6px;">
           <input type="checkbox" id="checkLierCurseurs" onchange="basculerLiaisonCurseurs(this)">
           <label for="checkLierCurseurs" style="cursor: pointer; user-select: none; font-weight: 500;">Lier les curseurs temporels des vues</label>
         </div>
@@ -959,17 +1102,21 @@
         <span>Légende :</span>
         <span><span class="badge-tag badge-redoublement">R</span> Élève Redoublant</span>
         <span><span style="background-color: #fef9c3; border: 1px solid #fef08a; padding: 2px 6px; border-radius: 4px; color: #854d0e; font-weight: 500;">Ligne surlignée</span> Élève Boursier</span>
+        <span>⚠️ Homonyme possible</span>
+        <span>🎯 Absences/retards concentrés sur une matière</span>
+        <span>🟣 Rupture de suivi pédagogique probable</span>
       </div>
 
       <div class="table-container" id="modalAnalyseContent"></div>
 
       <div class="btn-group" style="justify-content: flex-end; margin-top: 16px;">
+        <button class="btn btn-secondary no-print" onclick="imprimerVueAnalyse()">🖨️ Exporter en PDF</button>
         <button class="btn btn-secondary" onclick="fermerModalAnalyse()">Fermer</button>
       </div>
     </div>
   </div>
 
-  <!-- MODALE : DÉTAIL DES ABSENCES D'UN ÉLÈVE -->
+  <!-- MODALE : DÉTAIL GÉNÉRIQUE (absences / rapports de correspondance) -->
   <div class="modal-overlay" id="modalDetailEleve">
     <div class="modal" style="max-width: 1050px;">
       <div class="modal-header">
@@ -1013,6 +1160,8 @@
     </div>
   </div>
 
+  <div id="zoneImpression"></div>
+
   <script>
     let listeEleves = [];
     let donneesAbsences = [];
@@ -1020,12 +1169,15 @@
     let donneesPunitions = [];
     let donneesAbsencesAnalyseActuelle = [];
     let donneesResultatsAnalyseActuelle = [];
+    let donneesRisqueAnalyseActuelle = [];
     let mapElevesIndex = new Map();
+    let mapElevesIndexById = new Map();
     let fichierResultatsSelectionne = null;
     let triElevesActuel = { champ: 'nom', ordre: 'asc' };
-    
+
     let triAnalyseAbsences = { champ: 'totalDemiJournees', ordre: 'desc' };
     let triAnalyseResultats = { champ: 'moyenne', ordre: 'asc' };
+    let triAnalyseRisque = { champ: 'score', ordre: 'desc' };
 
     let modalTypeActif = '';
     const ROW_HEIGHT = 45;
@@ -1034,13 +1186,45 @@
     let DATE_DEBUT_ANNEE = new Date(2026, 8, 1).getTime();
     let DATE_FIN_ANNEE = new Date(2027, 5, 30).getTime();
     let TOTAL_JOURS_ANNEE = Math.round((DATE_FIN_ANNEE - DATE_DEBUT_ANNEE) / (1000 * 60 * 60 * 24));
-    
+
     let curseurAbsences = { min: 0, max: TOTAL_JOURS_ANNEE };
     let curseurResultats = { min: 0, max: TOTAL_JOURS_ANNEE };
     let curseurRecherche = { min: 0, max: TOTAL_JOURS_ANNEE };
+    let curseurRisque = { min: 0, max: TOTAL_JOURS_ANNEE };
     let eleveSelectionneRecherche = null;
     let curseursLies = false;
     let graphiquePointsActuels = [];
+
+    let modeAnonyme = false;
+    let configScore = {
+      poidsAbsNonJust: 40,
+      poidsAbsJust: 10,
+      poidsRetards: 10,
+      poidsResultats: 30,
+      poidsPente: 15,
+      poidsDevoirsNonRendus: 15,
+      poidsPunitions: 15,
+      poidsRedoublement: 5,
+      poidsConcentrationMatiere: 5,
+      seuilAbsNonJustCritique: 10,
+      seuilRetardsCritique: 8,
+      seuilPunitionsCritique: 5,
+      seuilTauxNonRenduCritique: 0.4,
+      seuilMinRecordsConcentration: 4,
+      seuilPctConcentration: 0.5,
+      seuilCritique: 65,
+      seuilVigilance: 45,
+      seuilSuivi: 25,
+      seuilRuptureAbsDemiJ: 15,
+      seuilRuptureRatioAbs: 0.6,
+      seuilRuptureRatioEval: 0.2,
+      seuilRuptureMedianeMin: 3
+    };
+    let rapportAssociation = {
+      absences: { ok: 0, ambigus: 0, introuvables: 0, details: [] },
+      resultats: { ok: 0, ambigus: 0, introuvables: 0, details: [] },
+      punitions: { ok: 0, ambigus: 0, introuvables: 0, details: [] }
+    };
 
     window.addEventListener('DOMContentLoaded', () => {
       initialiserOptionsAnneeScolaire();
@@ -1091,6 +1275,197 @@
       });
     });
 
+    // ============================================================
+    // V2 : IDENTIFICATION FIABLE DES ÉLÈVES
+    // ============================================================
+
+    function normaliserTexte(str) {
+      if (!str) return '';
+      return str.toString()
+        .normalize('NFD').replace(/[̀-ͯ]/g, '')
+        .toLowerCase()
+        .replace(/[''`´]/g, "'")
+        .replace(/[-_]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function genererIdEleve(nom, prenom, dateNaissance, ine) {
+      if (ine && ine.toString().trim() && ine.toString().trim() !== '-') {
+        return 'INE_' + ine.toString().trim().toUpperCase();
+      }
+      const base = `${normaliserTexte(nom)}_${normaliserTexte(prenom)}_${(dateNaissance || '').toString().trim()}`;
+      return 'GEN_' + base.replace(/\s+/g, '_');
+    }
+
+    function reconstruireIndexEleves() {
+      mapElevesIndex.clear();
+      mapElevesIndexById.clear();
+      const idsVus = new Map();
+
+      listeEleves.forEach((e, idx) => {
+        if (!e.id) e.id = genererIdEleve(e.nom, e.prenom, e.dateNaissance, e.ine);
+        if (idsVus.has(e.id)) {
+          const n = idsVus.get(e.id) + 1;
+          idsVus.set(e.id, n);
+          e.id = `${e.id}__dup${n}`;
+        } else {
+          idsVus.set(e.id, 1);
+        }
+        if (!e.planActions) e.planActions = [];
+        if (!e.historiqueStatuts) e.historiqueStatuts = [];
+        e.pseudo = 'Élève ' + String(idx + 1).padStart(3, '0');
+        mapElevesIndexById.set(e.id, e);
+      });
+
+      listeEleves.forEach(e => {
+        const key1 = normaliserTexte(`${e.nom} ${e.prenom}`);
+        const key2 = normaliserTexte(`${e.prenom} ${e.nom}`);
+        [key1, key2].forEach(k => {
+          if (!mapElevesIndex.has(k)) mapElevesIndex.set(k, []);
+          const arr = mapElevesIndex.get(k);
+          if (!arr.includes(e)) arr.push(e);
+        });
+      });
+
+      listeEleves.forEach(e => {
+        const key1 = normaliserTexte(`${e.nom} ${e.prenom}`);
+        e.homonymePossible = (mapElevesIndex.get(key1) || []).length > 1;
+      });
+    }
+
+    function resoudreEleveParNom(nomPrenomStr) {
+      const key = normaliserTexte(nomPrenomStr);
+      const matches = mapElevesIndex.get(key);
+      if (!matches || matches.length === 0) return { eleve: null, ambigu: false };
+      if (matches.length === 1) return { eleve: matches[0], ambigu: false };
+      return { eleve: null, ambigu: true, candidats: matches };
+    }
+
+    function nomAffiche(eleve) {
+      if (!modeAnonyme) return `${eleve.nom.toUpperCase()} ${eleve.prenom}`;
+      return eleve.pseudo || 'Élève';
+    }
+
+    // ============================================================
+    // V2 : RAPPORT DE CORRESPONDANCE (élèves non associés / ambigus)
+    // ============================================================
+
+    function reinitialiserRapport(type) {
+      rapportAssociation[type] = { ok: 0, ambigus: 0, introuvables: 0, details: [] };
+    }
+
+    function pousserDetailRapport(type, ligneIdx, texte, raison) {
+      const r = rapportAssociation[type];
+      if (r.details.length < 300) {
+        r.details.push({ texte: `Ligne ${ligneIdx + 1} — "${texte}"`, raison });
+      }
+    }
+
+    function afficherRapportAssociation(type, idDiv) {
+      const r = rapportAssociation[type];
+      const div = document.getElementById(idDiv);
+      if (!div) return;
+      if (r.ambigus === 0 && r.introuvables === 0) { div.innerHTML = ''; return; }
+      div.innerHTML = `<div class="warning-banner">
+        ⚠️ ${r.introuvables} enregistrement(s) n'ont pas pu être associés à un élève de la liste (❓), ${r.ambigus} sont ambigus / homonymes (⚠️).
+        Ces lignes sont conservées mais exclues des analyses et du score de risque.
+        <button class="btn btn-secondary" style="margin-left:8px; padding:2px 10px; font-size:0.75rem;" onclick="ouvrirDetailNonAssocies('${type}')">Voir le détail</button>
+      </div>`;
+    }
+
+    function ouvrirDetailNonAssocies(type) {
+      const r = rapportAssociation[type];
+      let html = `<div style="max-height:55vh; overflow-y:auto;">`;
+      if (!r.details.length) {
+        html += `<p class="empty-state">Aucun détail disponible.</p>`;
+      } else {
+        html += `<table style="width:100%; border-collapse:collapse; font-size:0.85rem;"><tr style="background:#f8fafc; text-align:left;"><th style="padding:8px;">Ligne</th><th style="padding:8px;">Motif</th></tr>`;
+        r.details.forEach(d => {
+          html += `<tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;">${d.texte}</td><td style="padding:8px;">${d.raison}</td></tr>`;
+        });
+        html += `</table>`;
+      }
+      html += `</div>`;
+      document.getElementById('modalDetailTitle').textContent = `Enregistrements non associés — ${type}`;
+      document.getElementById('modalDetailContent').innerHTML = html;
+      document.getElementById('modalDetailEleve').classList.add('active');
+    }
+
+    // ============================================================
+    // V2 : CHIFFREMENT (Web Crypto — AES-GCM + PBKDF2)
+    // ============================================================
+
+    function arrayBufferToBase64(buf) {
+      const bytes = new Uint8Array(buf);
+      let binary = '';
+      for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary);
+    }
+
+    function base64ToArrayBuffer(b64) {
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    async function deriverCle(passphrase, salt) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(passphrase), { name: 'PBKDF2' }, false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+        keyMaterial,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    let _resolvePassphrase = null;
+
+    function demanderPassphrase(titre, avecConfirmation) {
+      return new Promise((resolve) => {
+        _resolvePassphrase = resolve;
+        document.getElementById('modalPassphraseTitle').textContent = titre;
+        document.getElementById('inputPassphrase').value = '';
+        document.getElementById('inputPassphraseConfirm').value = '';
+        document.getElementById('groupeConfirmationPassphrase').style.display = avecConfirmation ? 'block' : 'none';
+        document.getElementById('erreurPassphrase').style.display = 'none';
+        document.getElementById('modalPassphrase').classList.add('active');
+        setTimeout(() => document.getElementById('inputPassphrase').focus(), 50);
+      });
+    }
+
+    function validerPassphrase() {
+      const pass = document.getElementById('inputPassphrase').value;
+      const confirmVisible = document.getElementById('groupeConfirmationPassphrase').style.display !== 'none';
+      if (!pass || pass.length < 4) {
+        document.getElementById('erreurPassphrase').textContent = 'Le mot de passe doit contenir au moins 4 caractères.';
+        document.getElementById('erreurPassphrase').style.display = 'block';
+        return;
+      }
+      if (confirmVisible) {
+        const confirmPass = document.getElementById('inputPassphraseConfirm').value;
+        if (pass !== confirmPass) {
+          document.getElementById('erreurPassphrase').textContent = 'Les deux mots de passe ne correspondent pas.';
+          document.getElementById('erreurPassphrase').style.display = 'block';
+          return;
+        }
+      }
+      document.getElementById('modalPassphrase').classList.remove('active');
+      if (_resolvePassphrase) { _resolvePassphrase(pass); _resolvePassphrase = null; }
+    }
+
+    function annulerPassphrase() {
+      document.getElementById('modalPassphrase').classList.remove('active');
+      if (_resolvePassphrase) { _resolvePassphrase(null); _resolvePassphrase = null; }
+    }
+
+    // ============================================================
+    // PARAMÈTRES
+    // ============================================================
+
     function initialiserOptionsAnneeScolaire() {
       const select = document.getElementById('selectAnneeScolaire');
       select.innerHTML = '';
@@ -1111,10 +1486,11 @@
       DATE_DEBUT_ANNEE = new Date(aDeb, 8, 1).getTime();
       DATE_FIN_ANNEE = new Date(aFin, 5, 30).getTime();
       TOTAL_JOURS_ANNEE = Math.round((DATE_FIN_ANNEE - DATE_DEBUT_ANNEE) / (1000 * 60 * 60 * 24));
-      
+
       curseurAbsences = { min: 0, max: TOTAL_JOURS_ANNEE };
       curseurResultats = { min: 0, max: TOTAL_JOURS_ANNEE };
       curseurRecherche = { min: 0, max: TOTAL_JOURS_ANNEE };
+      curseurRisque = { min: 0, max: TOTAL_JOURS_ANNEE };
 
       const sliderMin = document.getElementById('sliderMin');
       const sliderMax = document.getElementById('sliderMax');
@@ -1136,6 +1512,29 @@
 
     function ouvrirModalParametres() {
       document.getElementById('selectAnneeScolaire').value = anneeScolaireSelectionnee;
+      document.getElementById('inputPoidsAbsNJ').value = configScore.poidsAbsNonJust;
+      document.getElementById('inputPoidsAbsJ').value = configScore.poidsAbsJust;
+      document.getElementById('inputPoidsRetards').value = configScore.poidsRetards;
+      document.getElementById('inputPoidsResultats').value = configScore.poidsResultats;
+      document.getElementById('inputPoidsPente').value = configScore.poidsPente;
+      document.getElementById('inputPoidsDevoirsNonRendus').value = configScore.poidsDevoirsNonRendus;
+      document.getElementById('inputPoidsPunitions').value = configScore.poidsPunitions;
+      document.getElementById('inputPoidsRedoublement').value = configScore.poidsRedoublement;
+      document.getElementById('inputPoidsConcentration').value = configScore.poidsConcentrationMatiere;
+      document.getElementById('inputSeuilAbsNJ').value = configScore.seuilAbsNonJustCritique;
+      document.getElementById('inputSeuilRetards').value = configScore.seuilRetardsCritique;
+      document.getElementById('inputSeuilPunitions').value = configScore.seuilPunitionsCritique;
+      document.getElementById('inputSeuilTauxNonRendu').value = configScore.seuilTauxNonRenduCritique;
+      document.getElementById('inputSeuilMinConcentration').value = configScore.seuilMinRecordsConcentration;
+      document.getElementById('inputSeuilPctConcentration').value = configScore.seuilPctConcentration;
+      document.getElementById('inputSeuilCritique').value = configScore.seuilCritique;
+      document.getElementById('inputSeuilVigilance').value = configScore.seuilVigilance;
+      document.getElementById('inputSeuilSuivi').value = configScore.seuilSuivi;
+      document.getElementById('inputSeuilRuptureAbsDemiJ').value = configScore.seuilRuptureAbsDemiJ;
+      document.getElementById('inputSeuilRuptureAbs').value = configScore.seuilRuptureRatioAbs;
+      document.getElementById('inputSeuilRuptureEval').value = configScore.seuilRuptureRatioEval;
+      document.getElementById('inputSeuilRuptureMediane').value = configScore.seuilRuptureMedianeMin;
+      document.getElementById('checkModeAnonyme').checked = modeAnonyme;
       document.getElementById('modalParametres').classList.add('active');
     }
 
@@ -1143,10 +1542,73 @@
 
     function validerParametres() {
       definirAnneeScolaire(document.getElementById('selectAnneeScolaire').value);
+      configScore.poidsAbsNonJust = parseFloat(document.getElementById('inputPoidsAbsNJ').value) || 0;
+      configScore.poidsAbsJust = parseFloat(document.getElementById('inputPoidsAbsJ').value) || 0;
+      configScore.poidsRetards = parseFloat(document.getElementById('inputPoidsRetards').value) || 0;
+      configScore.poidsResultats = parseFloat(document.getElementById('inputPoidsResultats').value) || 0;
+      configScore.poidsPente = parseFloat(document.getElementById('inputPoidsPente').value) || 0;
+      configScore.poidsDevoirsNonRendus = parseFloat(document.getElementById('inputPoidsDevoirsNonRendus').value) || 0;
+      configScore.poidsPunitions = parseFloat(document.getElementById('inputPoidsPunitions').value) || 0;
+      configScore.poidsRedoublement = parseFloat(document.getElementById('inputPoidsRedoublement').value) || 0;
+      configScore.poidsConcentrationMatiere = parseFloat(document.getElementById('inputPoidsConcentration').value) || 0;
+      configScore.seuilAbsNonJustCritique = parseFloat(document.getElementById('inputSeuilAbsNJ').value) || 1;
+      configScore.seuilRetardsCritique = parseFloat(document.getElementById('inputSeuilRetards').value) || 1;
+      configScore.seuilPunitionsCritique = parseFloat(document.getElementById('inputSeuilPunitions').value) || 1;
+      configScore.seuilTauxNonRenduCritique = parseFloat(document.getElementById('inputSeuilTauxNonRendu').value) || 0.4;
+      configScore.seuilMinRecordsConcentration = parseFloat(document.getElementById('inputSeuilMinConcentration').value) || 4;
+      configScore.seuilPctConcentration = parseFloat(document.getElementById('inputSeuilPctConcentration').value) || 0.5;
+      configScore.seuilCritique = parseFloat(document.getElementById('inputSeuilCritique').value) || 65;
+      configScore.seuilVigilance = parseFloat(document.getElementById('inputSeuilVigilance').value) || 45;
+      configScore.seuilSuivi = parseFloat(document.getElementById('inputSeuilSuivi').value) || 25;
+      configScore.seuilRuptureAbsDemiJ = parseFloat(document.getElementById('inputSeuilRuptureAbsDemiJ').value) || 15;
+      configScore.seuilRuptureRatioAbs = parseFloat(document.getElementById('inputSeuilRuptureAbs').value) || 0.6;
+      configScore.seuilRuptureRatioEval = parseFloat(document.getElementById('inputSeuilRuptureEval').value) || 0.2;
+      configScore.seuilRuptureMedianeMin = parseFloat(document.getElementById('inputSeuilRuptureMediane').value) || 3;
+      modeAnonyme = document.getElementById('checkModeAnonyme').checked;
       fermerModalParametres();
       if (document.getElementById('modalAnalyseView').classList.contains('active')) mettreAJourCurseur();
-      if (eleveSelectionneRecherche) mettreAJourRechercheCurseur();
+      if (eleveSelectionneRecherche) afficherFicheCompleteEleve(eleveSelectionneRecherche.id);
+      rendreVirtualTable('eleves');
+      rendreVirtualTable('absences');
+      rendreVirtualTable('resultats');
+      rendreVirtualTable('punitions');
     }
+
+    function purgerDonneesSession() {
+      if (!confirm("Cette action supprime définitivement toutes les données chargées dans cette session (élèves, absences, résultats, punitions, historique, plans d'action). Cette action est irréversible. Confirmez-vous ?")) return;
+      listeEleves = [];
+      donneesAbsences = [];
+      donneesResultats = [];
+      donneesPunitions = [];
+      mapElevesIndex.clear();
+      mapElevesIndexById.clear();
+      reinitialiserRapport('absences');
+      reinitialiserRapport('resultats');
+      reinitialiserRapport('punitions');
+      mettreAJourSelecteurClasses();
+      document.getElementById('totalEleves').textContent = '0 élève';
+      document.getElementById('titreNbAbsences').textContent = '(0)';
+      document.getElementById('totalAbsences').textContent = '0 entrée';
+      document.getElementById('titreNbResultats').textContent = '(0)';
+      document.getElementById('totalResultats').textContent = '0 ligne';
+      document.getElementById('titreNbPunitions').textContent = '(0)';
+      document.getElementById('totalPunitions').textContent = '0 entrées';
+      afficherRapportAssociation('absences', 'rapportAssocAbsences');
+      afficherRapportAssociation('resultats', 'rapportAssocResultats');
+      afficherRapportAssociation('punitions', 'rapportAssocPunitions');
+      rendreVirtualTable('eleves');
+      rendreVirtualTable('absences');
+      rendreVirtualTable('resultats');
+      rendreVirtualTable('punitions');
+      document.getElementById('containerFicheEleve').style.display = 'none';
+      eleveSelectionneRecherche = null;
+      fermerModalParametres();
+      alert('Toutes les données de la session ont été supprimées.');
+    }
+
+    // ============================================================
+    // NAVIGATION
+    // ============================================================
 
     function switchTab(tabId, evt) {
       document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -1171,42 +1633,105 @@
       if (target) target.classList.add('active');
     }
 
-    function sauvegarderSession() {
+    // ============================================================
+    // SAUVEGARDE / CHARGEMENT (chiffrés)
+    // ============================================================
+
+    async function sauvegarderSession() {
+      if (!listeEleves.length) { alert("Aucune donnée à sauvegarder pour le moment."); return; }
+      const passphrase = await demanderPassphrase('🔒 Choisissez un mot de passe pour chiffrer l\'export', true);
+      if (!passphrase) return;
+
       const state = {
+        version: 2,
         anneeScolaire: anneeScolaireSelectionnee,
-        listeEleves: listeEleves,
-        donneesAbsences: donneesAbsences,
-        donneesResultats: donneesResultats,
-        donneesPunitions: donneesPunitions,
+        listeEleves, donneesAbsences, donneesResultats, donneesPunitions,
+        configScore, modeAnonyme,
         dateSauvegarde: new Date().toISOString()
       };
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `retentio_donnees_${anneeScolaireSelectionnee}_${new Date().toISOString().slice(0, 10)}.json`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+
+      try {
+        const enc = new TextEncoder();
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const key = await deriverCle(passphrase, salt);
+        const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(state)));
+        const payload = {
+          format: 'retentio-enc-v1',
+          salt: arrayBufferToBase64(salt),
+          iv: arrayBufferToBase64(iv),
+          data: arrayBufferToBase64(cipherBuf)
+        };
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `retentio_donnees_${anneeScolaireSelectionnee}_${new Date().toISOString().slice(0, 10)}.retentio`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        alert('Export chiffré généré avec succès. Conservez précieusement le mot de passe : il ne peut pas être récupéré en cas de perte.');
+      } catch (err) {
+        console.error('Erreur de chiffrement :', err);
+        alert("Erreur lors du chiffrement de l'export.");
+      }
     }
 
-    function chargerSession(evt) {
+    async function chargerSession(evt) {
       const file = evt.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = async function (e) {
         try {
-          const state = JSON.parse(e.target.result);
+          const raw = JSON.parse(e.target.result);
+          let state;
+
+          if (raw.format === 'retentio-enc-v1') {
+            const passphrase = await demanderPassphrase('🔓 Entrez le mot de passe de ce fichier', false);
+            if (!passphrase) { evt.target.value = ''; return; }
+            try {
+              const salt = new Uint8Array(base64ToArrayBuffer(raw.salt));
+              const iv = new Uint8Array(base64ToArrayBuffer(raw.iv));
+              const key = await deriverCle(passphrase, salt);
+              const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, base64ToArrayBuffer(raw.data));
+              state = JSON.parse(new TextDecoder().decode(plainBuf));
+            } catch (errDecrypt) {
+              console.error(errDecrypt);
+              alert('Mot de passe incorrect ou fichier corrompu.');
+              evt.target.value = '';
+              return;
+            }
+          } else {
+            // Compatibilité : ancien export non chiffré (V1)
+            state = raw;
+          }
+
           if (state.anneeScolaire) definirAnneeScolaire(state.anneeScolaire);
           listeEleves = state.listeEleves || [];
           donneesAbsences = state.donneesAbsences || [];
           donneesResultats = state.donneesResultats || [];
           donneesPunitions = state.donneesPunitions || [];
+          if (state.configScore) configScore = { ...configScore, ...state.configScore };
+          modeAnonyme = !!state.modeAnonyme;
+
           reconstruireIndexEleves();
+
+          // Migration : anciens enregistrements (V1) sans idEleve
+          [donneesAbsences, donneesResultats, donneesPunitions].forEach(liste => {
+            liste.forEach(item => {
+              if (item.idEleve === undefined) {
+                const cle = item.nomPrenom || `${item.nom || ''} ${item.prenom || ''}`.trim();
+                const { eleve, ambigu } = resoudreEleveParNom(cle);
+                item.idEleve = eleve ? eleve.id : null;
+                item.ambigu = !!ambigu;
+              }
+            });
+          });
+
           mettreAJourSelecteurClasses();
           appliquerTriEleves();
-          
+
           document.getElementById('totalEleves').textContent = `${listeEleves.length} élève${listeEleves.length > 1 ? 's' : ''}`;
           document.getElementById('titreNbAbsences').textContent = `(${donneesAbsences.length})`;
           document.getElementById('totalAbsences').textContent = `${donneesAbsences.length} entrée${donneesAbsences.length > 1 ? 's' : ''}`;
@@ -1218,25 +1743,21 @@
           rendreVirtualTable('absences');
           rendreVirtualTable('resultats');
           rendreVirtualTable('punitions');
-          alert('Données et paramètres restaurés avec succès !');
+          rendreVirtualTable('eleves');
+          alert('Données restaurées avec succès !');
           evt.target.value = '';
         } catch (err) {
           console.error("Erreur chargement session :", err);
-          alert('Erreur lors du chargement du fichier JSON.');
+          alert('Erreur lors du chargement du fichier.');
+          evt.target.value = '';
         }
       };
       reader.readAsText(file, 'UTF-8');
     }
 
-    function reconstruireIndexEleves() {
-      mapElevesIndex.clear();
-      listeEleves.forEach(e => {
-        const key1 = `${e.nom} ${e.prenom}`.toLowerCase().trim();
-        const key2 = `${e.prenom} ${e.nom}`.toLowerCase().trim();
-        mapElevesIndex.set(key1, e);
-        mapElevesIndex.set(key2, e);
-      });
-    }
+    // ============================================================
+    // CLASSES / DIVERS
+    // ============================================================
 
     function mettreAJourSelecteurClasses() {
       const container = document.getElementById('containerCheckClasses');
@@ -1247,7 +1768,7 @@
       }
 
       const classesSet = [...new Set(listeEleves.map(e => e.classe))].filter(c => c && c !== '-').sort();
-      
+
       let html = '';
       classesSet.forEach(classe => {
         html += `<label class="class-pill checked">
@@ -1277,46 +1798,39 @@
       });
     }
 
-    function estEleveSorti(nomPrenomComplet) {
-      if (!nomPrenomComplet) return false;
-      const eleve = mapElevesIndex.get(nomPrenomComplet.toLowerCase().trim());
-      return eleve && eleve.dateSortie && eleve.dateSortie !== '-';
-    }
-
-    function obtenirClasseEleve(nomPrenomComplet) {
-      const eleve = mapElevesIndex.get(nomPrenomComplet.toLowerCase().trim());
-      return eleve ? eleve.classe : '-';
-    }
-
-    function obtenirInfosEleve(nomPrenomComplet) {
-      const eleve = mapElevesIndex.get(nomPrenomComplet.toLowerCase().trim());
-      return eleve ? { 
-        isRedoublant: eleve.redoublement === 'Oui' || eleve.redoublement === 'R', 
-        isBoursier: eleve.bourses !== 'Non' && eleve.bourses !== '-',
-        classe: eleve.classe
-      } : { isRedoublant: false, isBoursier: false, classe: '-' };
+    function obtenirClassesSelectionnees() {
+      const checkboxes = document.querySelectorAll('input[name="classeFiltre"]:checked');
+      if (checkboxes.length === 0) return null;
+      return new Set(Array.from(checkboxes).map(chk => chk.value));
     }
 
     function calculerAge(dateNaissanceStr) {
       if (!dateNaissanceStr || dateNaissanceStr === '-') return '-';
       const p = dateNaissanceStr.toString().trim().replace(/[^\d\/]/g, '').split('/');
       if (p.length !== 3) return '-';
-      
+
       const moisNaiss = parseInt(p[1], 10);
       const anneeNaiss = parseInt(p[2], 10);
-      
+
       const maintenant = new Date();
       const moisActuel = maintenant.getMonth() + 1;
-      
+
       let ageAnnee = maintenant.getFullYear() - anneeNaiss;
       let ageMois = moisActuel - moisNaiss;
       if (ageMois < 0) {
         ageAnnee--;
         ageMois += 12;
       }
-      
+
       return `${ageAnnee} ans et ${ageMois} mois`;
     }
+
+    function detecterSeparateur(l) { return l.includes(';') ? ';' : (l.includes('\t') ? '\t' : ','); }
+    function viderSaisie(id) { document.getElementById(id).value = ''; }
+
+    // ============================================================
+    // IMPORT : ÉLÈVES
+    // ============================================================
 
     function chargerEleves() {
       const rawText = document.getElementById('csvInput').value.trim();
@@ -1341,6 +1855,7 @@
           const valRedoub = (p[5] || '').toUpperCase();
           const valBourse = (p[6] || '').toUpperCase();
           const valSortie = p[7] || '-';
+          const valIne = p[8] || '';
 
           listeEleves.push({
             nom: p[0] || '',
@@ -1350,7 +1865,11 @@
             classe: p[4] || '-',
             redoublement: (valRedoub === 'R' || valRedoub === 'OUI') ? 'Oui' : 'Non',
             bourses: (valBourse.includes('BOURSE') || valBourse === 'OUI') ? valBourse : 'Non',
-            dateSortie: valSortie
+            dateSortie: valSortie,
+            ine: valIne,
+            id: null,
+            planActions: [],
+            historiqueStatuts: []
           });
         }
       }
@@ -1360,15 +1879,21 @@
       triElevesActuel = { champ: 'nom', ordre: 'asc' };
       appliquerTriEleves();
       document.getElementById('totalEleves').textContent = `${listeEleves.length} élève${listeEleves.length > 1 ? 's' : ''}`;
-      alert(`${listeEleves.length} élève(s) importé(s) avec succès !`);
+      const nbHomonymes = listeEleves.filter(e => e.homonymePossible).length;
+      alert(`${listeEleves.length} élève(s) importé(s) avec succès !${nbHomonymes ? `\n⚠️ ${nbHomonymes} élève(s) partagent un nom identique avec un autre élève de la liste — vérifiez l'unicité (colonne INE recommandée).` : ''}`);
     }
+
+    // ============================================================
+    // IMPORT : ABSENCES
+    // ============================================================
 
     function chargerAbsences() {
       const rawText = document.getElementById('csvAbsencesInput').value.trim();
       if (!rawText) return;
       const lines = rawText.split(/\r\n|\n/);
       donneesAbsences = [];
-      let comptesIgnores = 0;
+      let comptesIgnoresSortis = 0;
+      reinitialiserRapport('absences');
 
       const firstLineRaw = lines[0].toLowerCase();
       const aEnTete = firstLineRaw.includes('nature') || firstLineRaw.includes('créneau') || firstLineRaw.includes('h. cours') || firstLineRaw.includes('matière') || firstLineRaw.includes('justificatif');
@@ -1391,21 +1916,20 @@
           const justificatif = p[8] || '-';
           const sante = p[9] || '-';
 
-          if (estEleveSorti(nomPrenom)) {
-            comptesIgnores++;
-            continue;
+          const { eleve, ambigu } = resoudreEleveParNom(nomPrenom);
+          if (eleve && eleve.dateSortie && eleve.dateSortie !== '-') { comptesIgnoresSortis++; continue; }
+
+          if (!eleve) {
+            if (ambigu) { rapportAssociation.absences.ambigus++; pousserDetailRapport('absences', i, nomPrenom, 'Homonyme : plusieurs élèves correspondent'); }
+            else { rapportAssociation.absences.introuvables++; pousserDetailRapport('absences', i, nomPrenom, 'Aucun élève correspondant'); }
+          } else {
+            rapportAssociation.absences.ok++;
           }
 
           donneesAbsences.push({
-            nature: nature,
-            nomPrenom: nomPrenom,
-            classe: classe,
-            date: date,
-            hCours: hCours,
-            matiere: matiere,
-            nbDemiJournee: nbDemiJournee,
-            justificatif: justificatif,
-            sante: sante
+            nature, nomPrenom, classe, date, hCours, matiere, nbDemiJournee, justificatif, sante,
+            idEleve: eleve ? eleve.id : null,
+            ambigu: ambigu
           });
         }
       }
@@ -1413,27 +1937,60 @@
       document.getElementById('titreNbAbsences').textContent = `(${donneesAbsences.length})`;
       document.getElementById('totalAbsences').textContent = `${donneesAbsences.length} entrée${donneesAbsences.length > 1 ? 's' : ''}`;
       rendreVirtualTable('absences');
+      afficherRapportAssociation('absences', 'rapportAssocAbsences');
 
-      if (comptesIgnores > 0) {
-        alert(`${comptesIgnores} enregistrement(s) d'élèves sortis ont été ignorés.`);
+      if (comptesIgnoresSortis > 0) {
+        alert(`${comptesIgnoresSortis} enregistrement(s) d'élèves sortis ont été ignorés.`);
       }
     }
+
+    // ============================================================
+    // IMPORT : PUNITIONS
+    // ============================================================
 
     function chargerPunitions() {
       const rawText = document.getElementById('csvPunitionsInput').value.trim();
       if (!rawText) return;
       const lines = rawText.split(/\r\n|\n/);
       donneesPunitions = [];
-      lines.forEach(line => {
+      reinitialiserRapport('punitions');
+
+      lines.forEach((line, idx) => {
+        if (!line.trim()) return;
         const p = line.split(detecterSeparateur(line)).map(x => x.trim().replace(/^"|"$/g, ''));
-        if (p.length >= 2 && !estEleveSorti(p[0])) {
-          donneesPunitions.push({ nomPrenom: p[0], classe: p[1] || '-', punitions: parseInt(p[2], 10) || 0 });
+        if (p.length >= 2) {
+          const nomPrenom = p[0];
+          const { eleve, ambigu } = resoudreEleveParNom(nomPrenom);
+          if (eleve && eleve.dateSortie && eleve.dateSortie !== '-') return;
+
+          if (!eleve) {
+            if (ambigu) { rapportAssociation.punitions.ambigus++; pousserDetailRapport('punitions', idx, nomPrenom, 'Homonyme : plusieurs élèves correspondent'); }
+            else { rapportAssociation.punitions.introuvables++; pousserDetailRapport('punitions', idx, nomPrenom, 'Aucun élève correspondant'); }
+          } else {
+            rapportAssociation.punitions.ok++;
+          }
+
+          donneesPunitions.push({ nomPrenom, classe: p[1] || '-', punitions: parseInt(p[2], 10) || 0, idEleve: eleve ? eleve.id : null, ambigu });
         }
       });
       document.getElementById('titreNbPunitions').textContent = `(${donneesPunitions.length})`;
       document.getElementById('totalPunitions').textContent = `${donneesPunitions.length} entrées`;
       rendreVirtualTable('punitions');
+      afficherRapportAssociation('punitions', 'rapportAssocPunitions');
     }
+
+    function surSelectionFichierResultats(evt) {
+      const file = evt.target.files[0];
+      if (file) {
+        fichierResultatsSelectionne = file;
+        document.getElementById('labelFichierResultats').textContent = file.name;
+        document.getElementById('btnValiderResultats').disabled = false;
+      }
+    }
+
+    // ============================================================
+    // IMPORT : RÉSULTATS (fichier volumineux)
+    // ============================================================
 
     function chargerFichierResultatsOptimise() {
       if (!fichierResultatsSelectionne) return;
@@ -1445,9 +2002,9 @@
       progressBar.style.width = '10%';
 
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = function (e) {
         const contenuTexte = e.target.result;
-        
+
         setTimeout(() => {
           const lines = contenuTexte.split(/\r\n|\n/);
           let sep = detecterSeparateur(lines[0]);
@@ -1465,6 +2022,7 @@
 
           const evaluationGroupesMap = new Map();
           const lignesBrutes = [];
+          reinitialiserRapport('resultats');
 
           progressBar.style.width = '30%';
 
@@ -1474,64 +2032,68 @@
             const parts = line.split(sep).map(p => p.trim().replace(/^"|"$/g, ''));
             const nom = idxNom !== -1 ? parts[idxNom] : (parts[0] || '');
             const prenom = idxPrenom !== -1 ? parts[idxPrenom] : (parts[1] || '');
-            
-            if (!estEleveSorti(`${nom} ${prenom}`)) {
-              const matiereEval = idxMatiere !== -1 ? parts[idxMatiere] : '-';
-              const dateEval = idxDate !== -1 ? parts[idxDate] : '-';
-              const comEval = idxCommentaire !== -1 ? parts[idxCommentaire] : '-';
-              
-              let noteBrute = NaN;
-              if (idxNote !== -1 && parts[idxNote] !== undefined) {
-                noteBrute = parseFloat(parts[idxNote].toString().replace(',', '.'));
-              } else if (parts.length > 0) {
-                for (let c = parts.length - 1; c >= 0; c--) {
-                  const candidate = parseFloat(parts[c].toString().replace(',', '.'));
-                  if (!isNaN(candidate)) {
-                    noteBrute = candidate;
-                    break;
-                  }
-                }
+            const nomComplet = `${nom} ${prenom}`.trim();
+
+            const { eleve, ambigu } = resoudreEleveParNom(nomComplet);
+            if (eleve && eleve.dateSortie && eleve.dateSortie !== '-') continue;
+
+            if (!eleve) {
+              if (ambigu) { rapportAssociation.resultats.ambigus++; pousserDetailRapport('resultats', i, nomComplet, 'Homonyme : plusieurs élèves correspondent'); }
+              else { rapportAssociation.resultats.introuvables++; pousserDetailRapport('resultats', i, nomComplet, 'Aucun élève correspondant'); }
+            } else {
+              rapportAssociation.resultats.ok++;
+            }
+
+            const matiereEval = idxMatiere !== -1 ? parts[idxMatiere] : '-';
+            const dateEval = idxDate !== -1 ? parts[idxDate] : '-';
+            const comEval = idxCommentaire !== -1 ? parts[idxCommentaire] : '-';
+
+            let noteBrute = NaN;
+            if (idxNote !== -1 && parts[idxNote] !== undefined) {
+              noteBrute = parseFloat(parts[idxNote].toString().replace(',', '.'));
+            } else if (parts.length > 0) {
+              for (let c = parts.length - 1; c >= 0; c--) {
+                const candidate = parseFloat(parts[c].toString().replace(',', '.'));
+                if (!isNaN(candidate)) { noteBrute = candidate; break; }
               }
+            }
 
-              let valeurSur = 20;
-              if (idxSur !== -1 && parts[idxSur] !== undefined) {
-                const rawSur = parts[idxSur].toString().replace('/', '').trim().replace(',', '.');
-                const s = parseFloat(rawSur);
-                if (!isNaN(s) && s > 0) valeurSur = s;
+            let valeurSur = 20;
+            if (idxSur !== -1 && parts[idxSur] !== undefined) {
+              const rawSur = parts[idxSur].toString().replace('/', '').trim().replace(',', '.');
+              const s = parseFloat(rawSur);
+              if (!isNaN(s) && s > 0) valeurSur = s;
+            }
+
+            let noteSur20 = noteBrute;
+            if (!isNaN(noteBrute) && valeurSur > 0) {
+              noteSur20 = (noteBrute * 20) / valeurSur;
+            }
+
+            const moyenneVal = parseFloat((idxMoyenne !== -1 ? parts[idxMoyenne] : '0').toString().replace(',', '.')) || 0;
+
+            lignesBrutes.push({
+              nom, prenom, nomComplet,
+              idEleve: eleve ? eleve.id : null,
+              ambigu: ambigu,
+              matiere: matiereEval, date: dateEval, commentaire: comEval,
+              moyenne: idxMoyenne !== -1 ? parts[idxMoyenne] : '-',
+              mediane: idxMediane !== -1 ? parts[idxMediane] : '-',
+              ecartType: '-',
+              noteBrute: isNaN(noteBrute) ? '-' : noteBrute.toString(),
+              valeurSur: valeurSur, noteVal: noteSur20, moyenneVal: moyenneVal
+            });
+
+            if (!isNaN(noteSur20)) {
+              const cleEval = `${matiereEval}_${dateEval}_${comEval}`.toLowerCase().trim();
+              if (!evaluationGroupesMap.has(cleEval)) {
+                evaluationGroupesMap.set(cleEval, { sommeX: 0, sommeX2: 0, count: 0, moyenneConnue: moyenneVal });
               }
-
-              let noteSur20 = noteBrute;
-              if (!isNaN(noteBrute) && valeurSur > 0) {
-                noteSur20 = (noteBrute * 20) / valeurSur;
-              }
-
-              const moyenneVal = parseFloat((idxMoyenne !== -1 ? parts[idxMoyenne] : '0').toString().replace(',', '.')) || 0;
-
-              lignesBrutes.push({
-                nom, prenom,
-                matiere: matiereEval,
-                date: dateEval,
-                commentaire: comEval,
-                moyenne: idxMoyenne !== -1 ? parts[idxMoyenne] : '-',
-                mediane: idxMediane !== -1 ? parts[idxMediane] : '-',
-                ecartType: '-',
-                noteBrute: isNaN(noteBrute) ? '-' : noteBrute.toString(),
-                valeurSur: valeurSur,
-                noteVal: noteSur20,
-                moyenneVal: moyenneVal
-              });
-
-              if (!isNaN(noteSur20)) {
-                const cleEval = `${matiereEval}_${dateEval}_${comEval}`.toLowerCase().trim();
-                if (!evaluationGroupesMap.has(cleEval)) {
-                  evaluationGroupesMap.set(cleEval, { sommeX: 0, sommeX2: 0, count: 0, moyenneConnue: moyenneVal });
-                }
-                const grp = evaluationGroupesMap.get(cleEval);
-                grp.sommeX += noteSur20;
-                grp.sommeX2 += (noteSur20 * noteSur20);
-                grp.count += 1;
-                if (moyenneVal > 0) grp.moyenneConnue = moyenneVal;
-              }
+              const grp = evaluationGroupesMap.get(cleEval);
+              grp.sommeX += noteSur20;
+              grp.sommeX2 += (noteSur20 * noteSur20);
+              grp.count += 1;
+              if (moyenneVal > 0) grp.moyenneConnue = moyenneVal;
             }
           }
 
@@ -1539,10 +2101,7 @@
 
           const ecartTypeGroupesMap = new Map();
           evaluationGroupesMap.forEach((grp, cle) => {
-            if (grp.count === 0) {
-              ecartTypeGroupesMap.set(cle, '-');
-              return;
-            }
+            if (grp.count === 0) { ecartTypeGroupesMap.set(cle, '-'); return; }
             const moyenne = grp.moyenneConnue > 0 ? grp.moyenneConnue : (grp.sommeX / grp.count);
             const moyenneDesCarres = grp.sommeX2 / grp.count;
             const variance = moyenneDesCarres - (moyenne * moyenne);
@@ -1557,16 +2116,10 @@
             const etEvaluation = ecartTypeGroupesMap.get(cleEval) || '-';
 
             donneesResultats.push({
-              nom: l.nom,
-              prenom: l.prenom,
-              matiere: l.matiere,
-              date: l.date,
-              commentaire: l.commentaire,
-              moyenne: l.moyenne,
-              mediane: l.mediane,
-              ecartType: etEvaluation,
-              noteBrute: l.noteBrute,
-              valeurSur: l.valeurSur,
+              nom: l.nom, prenom: l.prenom, idEleve: l.idEleve, ambigu: l.ambigu,
+              matiere: l.matiere, date: l.date, commentaire: l.commentaire,
+              moyenne: l.moyenne, mediane: l.mediane, ecartType: etEvaluation,
+              noteBrute: l.noteBrute, valeurSur: l.valeurSur,
               note: isNaN(l.noteVal) ? '-' : l.noteVal.toFixed(2)
             });
           }
@@ -1578,26 +2131,16 @@
             document.getElementById('titreNbResultats').textContent = `(${donneesResultats.length})`;
             document.getElementById('totalResultats').textContent = `${donneesResultats.length} lignes`;
             rendreVirtualTable('resultats');
+            afficherRapportAssociation('resultats', 'rapportAssocResultats');
           }, 200);
         }, 50);
       };
       reader.readAsText(fichierResultatsSelectionne, 'UTF-8');
     }
 
-    function surSelectionFichierResultats(evt) {
-      const file = evt.target.files[0];
-      if (file) {
-        fichierResultatsSelectionne = file;
-        document.getElementById('labelFichierResultats').textContent = file.name;
-        document.getElementById('btnValiderResultats').disabled = false;
-      }
-    }
-
-    function trierEleves(champ) {
-      triElevesActuel.ordre = triElevesActuel.ordre === 'asc' ? 'desc' : 'asc';
-      triElevesActuel.champ = champ;
-      appliquerTriEleves();
-    }
+    // ============================================================
+    // TRI ET TABLEAUX VIRTUALISÉS
+    // ============================================================
 
     function appliquerTriEleves() {
       listeEleves.sort((a, b) => a[triElevesActuel.champ] > b[triElevesActuel.champ] ? (triElevesActuel.ordre === 'asc' ? 1 : -1) : -1);
@@ -1628,10 +2171,10 @@
     }
 
     function trierTableauAnalyse(typeAnalyse, champ) {
-      let dataset = (typeAnalyse === 'absences') ? donneesAbsencesAnalyseActuelle : donneesResultatsAnalyseActuelle;
+      let dataset = typeAnalyse === 'absences' ? donneesAbsencesAnalyseActuelle : (typeAnalyse === 'resultats' ? donneesResultatsAnalyseActuelle : donneesRisqueAnalyseActuelle);
       if (!dataset.length) return;
 
-      let etatTri = (typeAnalyse === 'absences') ? triAnalyseAbsences : triAnalyseResultats;
+      let etatTri = typeAnalyse === 'absences' ? triAnalyseAbsences : (typeAnalyse === 'resultats' ? triAnalyseResultats : triAnalyseRisque);
       etatTri.ordre = (etatTri.champ === champ && etatTri.ordre === 'asc') ? 'desc' : 'asc';
       etatTri.champ = champ;
 
@@ -1647,11 +2190,9 @@
         return etatTri.ordre === 'asc' ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
       });
 
-      if (typeAnalyse === 'absences') {
-        afficherTableauAnalyseAbsences(dataset);
-      } else {
-        afficherTableauAnalyseResultats(dataset);
-      }
+      if (typeAnalyse === 'absences') afficherTableauAnalyseAbsences(dataset);
+      else if (typeAnalyse === 'resultats') afficherTableauAnalyseResultats(dataset);
+      else afficherTableauAnalyseRisque(dataset);
     }
 
     function rendreVirtualTable(type) {
@@ -1675,17 +2216,29 @@
           const infoRedoub = item.redoublement === 'Oui' ? '<span class="badge-tag badge-redoublement">R</span>' : '-';
           const infoSortie = item.dateSortie && item.dateSortie !== '-' ? `<span class="badge-tag badge-sorti">${item.dateSortie}</span>` : '-';
           const estSorti = item.dateSortie && item.dateSortie !== '-';
+          const nomAff = modeAnonyme ? item.pseudo : item.nom.toUpperCase();
+          const prenomAff = modeAnonyme ? '' : item.prenom;
 
           let rowClasses = [];
           if (estSorti) rowClasses.push('row-sorti');
 
-          html += `<tr class="${rowClasses.join(' ')}"><td>${idx + 1}</td><td><b>${item.nom.toUpperCase()}</b></td><td>${item.prenom}</td><td>${calculerAge(item.dateNaissance)}</td><td><span class="badge-tag">${item.sexe}</span></td><td><span class="badge-tag" style="background:#e0f2fe; color:#0369a1;">${item.classe}</span></td><td>${infoRedoub}</td><td>${infoBourse}</td><td>${infoSortie}</td></tr>`;
+          html += `<tr class="${rowClasses.join(' ')}"><td>${idx + 1}</td><td><b>${nomAff}</b>${item.homonymePossible ? ` <span title="Homonyme possible dans la liste">⚠️</span>` : ''}</td><td>${prenomAff}</td><td>${calculerAge(item.dateNaissance)}</td><td><span class="badge-tag">${item.sexe}</span></td><td><span class="badge-tag" style="background:#e0f2fe; color:#0369a1;">${item.classe}</span></td><td>${infoRedoub}</td><td>${infoBourse}</td><td>${infoSortie}</td></tr>`;
         } else if (type === 'absences') {
-          html += `<tr><td>${idx + 1}</td><td><span class="badge-tag">${item.nature}</span></td><td><b>${item.nomPrenom}</b></td><td><span class="badge-tag" style="background:#e0f2fe; color:#0369a1;">${item.classe}</span></td><td>${item.date}</td><td><b>${item.hCours}h</b></td><td>${item.matiere}</td><td>${item.nbDemiJournee}</td><td>${item.justificatif}</td><td>${item.sante}</td></tr>`;
+          const eleveRef = item.idEleve ? mapElevesIndexById.get(item.idEleve) : null;
+          const nomAff = modeAnonyme && eleveRef ? eleveRef.pseudo : item.nomPrenom;
+          const marqueur = item.ambigu ? ' ⚠️' : (!item.idEleve ? ' ❓' : '');
+          html += `<tr><td>${idx + 1}</td><td><span class="badge-tag">${item.nature}</span></td><td><b>${nomAff}</b>${marqueur}</td><td><span class="badge-tag" style="background:#e0f2fe; color:#0369a1;">${item.classe}</span></td><td>${item.date}</td><td><b>${item.hCours}h</b></td><td>${item.matiere}</td><td>${item.nbDemiJournee}</td><td>${item.justificatif}</td><td>${item.sante}</td></tr>`;
         } else if (type === 'resultats') {
-          html += `<tr><td>${idx + 1}</td><td><b>${item.nom.toUpperCase()}</b></td><td>${item.prenom}</td><td><span class="badge-tag">${item.matiere}</span></td><td>${item.date}</td><td style="font-style:italic;">${item.commentaire}</td><td><b>${item.moyenne}</b></td><td>${item.mediane}</td><td><span class="badge-tag" style="background:#f1f5f9; font-weight:600;">${item.ecartType || '-'}</span></td><td><b>${item.note}</b></td></tr>`;
+          const eleveRef = item.idEleve ? mapElevesIndexById.get(item.idEleve) : null;
+          const nomAff = modeAnonyme && eleveRef ? eleveRef.pseudo : item.nom.toUpperCase();
+          const prenomAff = modeAnonyme ? '' : item.prenom;
+          const marqueur = item.ambigu ? ' ⚠️' : (!item.idEleve ? ' ❓' : '');
+          html += `<tr><td>${idx + 1}</td><td><b>${nomAff}</b>${marqueur}</td><td>${prenomAff}</td><td><span class="badge-tag">${item.matiere}</span></td><td>${item.date}</td><td style="font-style:italic;">${item.commentaire}</td><td><b>${item.moyenne}</b></td><td>${item.mediane}</td><td><span class="badge-tag" style="background:#f1f5f9; font-weight:600;">${item.ecartType || '-'}</span></td><td><b>${item.note}</b></td></tr>`;
         } else if (type === 'punitions') {
-          html += `<tr><td>${idx + 1}</td><td><b>${item.nomPrenom}</b></td><td><span class="badge-tag" style="background:#e0f2fe; color:#0369a1;">${item.classe}</span></td><td><b>${item.punitions}</b></td></tr>`;
+          const eleveRef = item.idEleve ? mapElevesIndexById.get(item.idEleve) : null;
+          const nomAff = modeAnonyme && eleveRef ? eleveRef.pseudo : item.nomPrenom;
+          const marqueur = item.ambigu ? ' ⚠️' : (!item.idEleve ? ' ❓' : '');
+          html += `<tr><td>${idx + 1}</td><td><b>${nomAff}</b>${marqueur}</td><td><span class="badge-tag" style="background:#e0f2fe; color:#0369a1;">${item.classe}</span></td><td><b>${item.punitions}</b></td></tr>`;
         }
       }
       tbody.innerHTML = html;
@@ -1703,12 +2256,16 @@
       }
     }
 
+    // ============================================================
+    // CURSEURS TEMPORELS
+    // ============================================================
+
     function basculerLiaisonCurseurs(checkbox) {
       curseursLies = checkbox.checked;
       if (curseursLies) {
         if (modalTypeActif === 'absences_retards') {
           curseurResultats = { ...curseurAbsences };
-        } else {
+        } else if (modalTypeActif === 'resultats') {
           curseurAbsences = { ...curseurResultats };
         }
         mettreAJourCurseur();
@@ -1718,7 +2275,7 @@
     function mettreAJourCurseur() {
       const valMin = parseInt(document.getElementById('sliderMin').value, 10);
       const valMax = parseInt(document.getElementById('sliderMax').value, 10);
-      
+
       const tMin = DATE_DEBUT_ANNEE + (valMin * 86400000);
       const tMax = DATE_DEBUT_ANNEE + (valMax * 86400000);
 
@@ -1732,29 +2289,25 @@
 
       if (modalTypeActif === 'absences_retards') {
         curseurAbsences = { min: valMin, max: valMax };
-        if (curseursLies) {
-          curseurResultats = { min: valMin, max: valMax };
-        }
+        if (curseursLies) curseurResultats = { min: valMin, max: valMax };
       } else if (modalTypeActif === 'resultats') {
         curseurResultats = { min: valMin, max: valMax };
-        if (curseursLies) {
-          curseurAbsences = { min: valMin, max: valMax };
-        }
+        if (curseursLies) curseurAbsences = { min: valMin, max: valMax };
+      } else if (modalTypeActif === 'risque_global') {
+        curseurRisque = { min: valMin, max: valMax };
       }
 
       document.getElementById('labelDateRange').textContent = `${formaterDate(tMin)} au ${formaterDate(tMax)}`;
-      
-      if (modalTypeActif === 'absences_retards') {
-        rendreVueAbsencesRetards();
-      } else if (modalTypeActif === 'resultats') {
-        rendreVueResultats();
-      }
+
+      if (modalTypeActif === 'absences_retards') rendreVueAbsencesRetards();
+      else if (modalTypeActif === 'resultats') rendreVueResultats();
+      else if (modalTypeActif === 'risque_global') rendreVueRisqueGlobal();
     }
 
     function mettreAJourRechercheCurseur() {
       const valMin = parseInt(document.getElementById('sliderRechercheMin').value, 10);
       const valMax = parseInt(document.getElementById('sliderRechercheMax').value, 10);
-      
+
       const tMin = DATE_DEBUT_ANNEE + (valMin * 86400000);
       const tMax = DATE_DEBUT_ANNEE + (valMax * 86400000);
 
@@ -1770,7 +2323,7 @@
       document.getElementById('labelRechercheDateRange').textContent = `${formaterDate(tMin)} au ${formaterDate(tMax)}`;
 
       if (eleveSelectionneRecherche) {
-        afficherFicheCompleteEleve(eleveSelectionneRecherche.nom, eleveSelectionneRecherche.prenom);
+        afficherFicheCompleteEleve(eleveSelectionneRecherche.id);
       }
     }
 
@@ -1805,65 +2358,6 @@
       return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
     }
 
-    function obtenirClassesSelectionnees() {
-      const checkboxes = document.querySelectorAll('input[name="classeFiltre"]:checked');
-      if (checkboxes.length === 0) return null;
-      return new Set(Array.from(checkboxes).map(chk => chk.value));
-    }
-
-    function analyserAbsencesRetards(tMin, tMax) {
-      if (!donneesAbsences.length) return [];
-      const elevesMap = new Map();
-      const classesFiltre = obtenirClassesSelectionnees();
-
-      for (let i = 0; i < donneesAbsences.length; i++) {
-        const item = donneesAbsences[i];
-        if (estEleveSorti(item.nomPrenom)) continue;
-        
-        const infosEleve = obtenirInfosEleve(item.nomPrenom);
-        const classeEl = item.classe && item.classe !== '-' ? item.classe : infosEleve.classe;
-
-        if (classesFiltre && !classesFiltre.has(classeEl)) continue;
-        if (!estDateDansIntervalle(item.date, tMin, tMax)) continue;
-
-        if (!elevesMap.has(item.nomPrenom)) {
-          elevesMap.set(item.nomPrenom, { 
-            nomPrenom: item.nomPrenom, 
-            classe: classeEl, 
-            totalDemiJournees: 0, 
-            totalHCours: 0, 
-            isRedoublant: infosEleve.isRedoublant,
-            isBoursier: infosEleve.isBoursier,
-            details: [] 
-          });
-        }
-        const dataEleve = elevesMap.get(item.nomPrenom);
-        dataEleve.totalDemiJournees += item.nbDemiJournee;
-        dataEleve.totalHCours += item.hCours;
-        dataEleve.details.push({ 
-          nature: item.nature,
-          date: item.date, 
-          hCours: item.hCours,
-          nbDemiJournee: item.nbDemiJournee,
-          justificatif: item.justificatif, 
-          sante: item.sante 
-        });
-      }
-
-      const res = Array.from(elevesMap.values()).map(e => {
-        e.totalDemiJournees = parseFloat(e.totalDemiJournees.toFixed(1));
-        e.totalHCours = parseFloat(e.totalHCours.toFixed(1));
-        return e;
-      });
-
-      res.sort((a, b) => {
-        let va = a[triAnalyseAbsences.champ];
-        let vb = b[triAnalyseAbsences.champ];
-        return triAnalyseAbsences.ordre === 'asc' ? va - vb : vb - va;
-      });
-      return res;
-    }
-
     function parserDateEnTimestamp(dateStr) {
       if (!dateStr || dateStr === '-') return 0;
       const matches = dateStr.match(/(\d{2})\/(\d{2})\/(\d{2,4})/);
@@ -1892,6 +2386,100 @@
       return (n * sumTY - sumT * sumY) / denominateur;
     }
 
+    // ============================================================
+    // ANALYSE : ABSENCES & RETARDS
+    // ============================================================
+
+    function estRetard(nature) {
+      const n = (nature || '').toString().trim().toLowerCase();
+      return n === 'r' || n.includes('retard');
+    }
+
+    function analyserAbsencesRetards(tMin, tMax) {
+      if (!donneesAbsences.length) return [];
+      const elevesMap = new Map();
+      const classesFiltre = obtenirClassesSelectionnees();
+
+      for (let i = 0; i < donneesAbsences.length; i++) {
+        const item = donneesAbsences[i];
+        if (!item.idEleve || item.ambigu) continue;
+        const eleve = mapElevesIndexById.get(item.idEleve);
+        if (!eleve) continue;
+        if (eleve.dateSortie && eleve.dateSortie !== '-') continue;
+
+        const classeEl = item.classe && item.classe !== '-' ? item.classe : eleve.classe;
+        if (classesFiltre && !classesFiltre.has(classeEl)) continue;
+        if (!estDateDansIntervalle(item.date, tMin, tMax)) continue;
+
+        if (!elevesMap.has(item.idEleve)) {
+          elevesMap.set(item.idEleve, {
+            idEleve: item.idEleve,
+            nomPrenom: `${eleve.nom.toUpperCase()} ${eleve.prenom}`,
+            classe: classeEl,
+            totalDemiJournees: 0,
+            totalDemiJNonJust: 0,
+            totalDemiJJust: 0,
+            totalHCours: 0,
+            totalRetards: 0,
+            parMatiere: {},
+            isRedoublant: eleve.redoublement === 'Oui',
+            isBoursier: eleve.bourses !== 'Non' && eleve.bourses !== '-',
+            homonymePossible: !!eleve.homonymePossible,
+            details: []
+          });
+        }
+        const dataEleve = elevesMap.get(item.idEleve);
+
+        if (estRetard(item.nature)) {
+          dataEleve.totalRetards += 1;
+        } else {
+          dataEleve.totalDemiJournees += item.nbDemiJournee;
+          dataEleve.totalHCours += item.hCours;
+          const nonJust = (item.justificatif || '').trim().toUpperCase() === 'NON';
+          if (nonJust) dataEleve.totalDemiJNonJust += item.nbDemiJournee; else dataEleve.totalDemiJJust += item.nbDemiJournee;
+        }
+
+        const matiereKey = item.matiere && item.matiere !== '-' ? item.matiere : 'Non précisé';
+        dataEleve.parMatiere[matiereKey] = (dataEleve.parMatiere[matiereKey] || 0) + 1;
+
+        dataEleve.details.push({
+          nature: item.nature, date: item.date, hCours: item.hCours, matiere: item.matiere,
+          nbDemiJournee: item.nbDemiJournee, justificatif: item.justificatif, sante: item.sante
+        });
+      }
+
+      const res = Array.from(elevesMap.values()).map(e => {
+        e.totalDemiJournees = parseFloat(e.totalDemiJournees.toFixed(1));
+        e.totalDemiJNonJust = parseFloat(e.totalDemiJNonJust.toFixed(1));
+        e.totalDemiJJust = parseFloat(e.totalDemiJJust.toFixed(1));
+        e.totalHCours = parseFloat(e.totalHCours.toFixed(1));
+
+        const c = configScore;
+        const totalEvenements = e.details.length;
+        let matiereDominante = null, maxCount = 0;
+        Object.entries(e.parMatiere).forEach(([mat, count]) => {
+          if (count > maxCount) { maxCount = count; matiereDominante = mat; }
+        });
+        const pctMatiereDominante = totalEvenements > 0 ? maxCount / totalEvenements : 0;
+        e.concentrationDetectee = totalEvenements >= c.seuilMinRecordsConcentration && pctMatiereDominante >= c.seuilPctConcentration;
+        e.matiereDominante = matiereDominante;
+        e.pctMatiereDominante = pctMatiereDominante;
+
+        return e;
+      });
+
+      res.sort((a, b) => {
+        let va = a[triAnalyseAbsences.champ];
+        let vb = b[triAnalyseAbsences.champ];
+        return triAnalyseAbsences.ordre === 'asc' ? va - vb : vb - va;
+      });
+      return res;
+    }
+
+    // ============================================================
+    // ANALYSE : RÉSULTATS & TENDANCE (indicateur scolaire seul)
+    // ============================================================
+
     function analyserResultatsTendance(tMin, tMax) {
       if (!donneesResultats.length) return [];
       const classesFiltre = obtenirClassesSelectionnees();
@@ -1899,48 +2487,63 @@
 
       for (let i = 0; i < donneesResultats.length; i++) {
         const r = donneesResultats[i];
-        const nomComplet = `${r.nom} ${r.prenom}`.trim();
-        if (!nomComplet || estEleveSorti(nomComplet)) continue;
+        if (!r.idEleve || r.ambigu) continue;
+        const eleve = mapElevesIndexById.get(r.idEleve);
+        if (!eleve) continue;
+        if (eleve.dateSortie && eleve.dateSortie !== '-') continue;
 
-        const classeEl = obtenirClasseEleve(nomComplet);
+        const classeEl = eleve.classe;
         if (classesFiltre && !classesFiltre.has(classeEl)) continue;
         if (!estDateDansIntervalle(r.date, tMin, tMax)) continue;
+
+        if (!elevesNotesMap.has(r.idEleve)) {
+          elevesNotesMap.set(r.idEleve, { idEleve: r.idEleve, nomPrenom: `${eleve.nom.toUpperCase()} ${eleve.prenom}`, classe: classeEl, seriesNotes: [], totalLignes: 0 });
+        }
+        const entreeEleve = elevesNotesMap.get(r.idEleve);
+        entreeEleve.totalLignes += 1;
 
         const valNoteSur20 = parseFloat((r.note || '').toString().replace(',', '.'));
         if (isNaN(valNoteSur20)) continue;
 
         const timestamp = parserDateEnTimestamp(r.date);
-
-        if (!elevesNotesMap.has(nomComplet)) {
-          elevesNotesMap.set(nomComplet, { nomPrenom: nomComplet, classe: classeEl, seriesNotes: [] });
-        }
-        elevesNotesMap.get(nomComplet).seriesNotes.push({ 
-          timestamp: timestamp, 
-          matiere: r.matiere, 
-          date: r.date, 
-          moyenneClasse: r.moyenne, 
-          noteBrute: r.noteBrute, 
-          valeurSur: r.valeurSur, 
-          noteSur20: valNoteSur20 
+        entreeEleve.seriesNotes.push({
+          timestamp: timestamp, matiere: r.matiere, date: r.date, moyenneClasse: r.moyenne,
+          noteBrute: r.noteBrute, valeurSur: r.valeurSur, noteSur20: valNoteSur20
         });
       }
 
       const resultatsAnalyses = [];
 
-      elevesNotesMap.forEach((data, nomComplet) => {
+      elevesNotesMap.forEach((data) => {
         let series = data.seriesNotes;
-        if (series.length === 0) return;
+        if (series.length === 0 && data.totalLignes === 0) return;
 
         series.sort((a, b) => a.timestamp - b.timestamp);
 
         const sommeNotes = series.reduce((acc, curr) => acc + curr.noteSur20, 0);
-        const moyennePeriode = sommeNotes / series.length;
+        const moyennePeriode = series.length > 0 ? sommeNotes / series.length : null;
 
         const notesReussies = series.filter(s => s.noteSur20 >= 10).length;
-        const tauxReussite = Math.round((notesReussies / series.length) * 100);
+        const tauxReussite = series.length > 0 ? Math.round((notesReussies / series.length) * 100) : '-';
+
+        const tauxNonNote = data.totalLignes > 0 ? (data.totalLignes - series.length) / data.totalLignes : 0;
 
         const pente = calculerPenteRegression(series);
-        const infos = obtenirInfosEleve(nomComplet);
+        const eleve = mapElevesIndexById.get(data.idEleve);
+        const isRedoublant = eleve ? eleve.redoublement === 'Oui' : false;
+        const isBoursier = eleve ? (eleve.bourses !== 'Non' && eleve.bourses !== '-') : false;
+
+        if (series.length === 0) {
+          resultatsAnalyses.push({
+            idEleve: data.idEleve, nomPrenom: data.nomPrenom, classe: data.classe,
+            moyenne: null, moyenneAffichage: '-', tauxReussite: '-', pente: 0, penteAffichage: 'N/A',
+            totalLignes: data.totalLignes, notesNotees: 0, tauxNonNote: tauxNonNote,
+            isRedoublant: isRedoublant, isBoursier: isBoursier,
+            homonymePossible: !!(eleve && eleve.homonymePossible),
+            detailsNotes: [], statutLibelle: '⚪ Aucune note', statutStyle: 'background-color:#f1f5f9;color:#64748b;border:1px solid #cbd5e1;'
+          });
+          return;
+        }
 
         let statutLibelle = '🟢 Suivi';
         let statutStyle = 'background-color: #f0fdf4; color: #166534; border: 1px solid #bbf7d0;';
@@ -1957,18 +2560,14 @@
         }
 
         resultatsAnalyses.push({
-          nomPrenom: nomComplet,
-          classe: data.classe,
-          moyenne: moyennePeriode,
-          moyenneAffichage: moyennePeriode.toFixed(1),
-          tauxReussite: tauxReussite,
-          pente: pente,
+          idEleve: data.idEleve, nomPrenom: data.nomPrenom, classe: data.classe,
+          moyenne: moyennePeriode, moyenneAffichage: moyennePeriode.toFixed(1),
+          tauxReussite: tauxReussite, pente: pente,
           penteAffichage: pente >= 0 ? `+${pente.toFixed(2)}` : pente.toFixed(2),
-          isRedoublant: infos.isRedoublant,
-          isBoursier: infos.isBoursier,
-          detailsNotes: series,
-          statutLibelle: statutLibelle,
-          statutStyle: statutStyle
+          totalLignes: data.totalLignes, notesNotees: series.length, tauxNonNote: tauxNonNote,
+          isRedoublant: isRedoublant, isBoursier: isBoursier,
+          homonymePossible: !!(eleve && eleve.homonymePossible),
+          detailsNotes: series, statutLibelle: statutLibelle, statutStyle: statutStyle
         });
       });
 
@@ -1984,33 +2583,366 @@
       return resultatsAnalyses;
     }
 
-    function rendreVueAbsencesRetards() {
-      const valMin = parseInt(document.getElementById('sliderMin').value, 10);
-      const valMax = parseInt(document.getElementById('sliderMax').value, 10);
-      const tMin = DATE_DEBUT_ANNEE + (valMin * 86400000);
-      const tMax = DATE_DEBUT_ANNEE + (valMax * 86400000);
+    // ============================================================
+    // V2 : DÉTECTION DE LA RUPTURE DE SUIVI PÉDAGOGIQUE
+    // ============================================================
 
+    function calculerMediane(valeurs) {
+      if (!valeurs.length) return 0;
+      const triees = [...valeurs].sort((a, b) => a - b);
+      const milieu = Math.floor(triees.length / 2);
+      return triees.length % 2 !== 0 ? triees[milieu] : (triees[milieu - 1] + triees[milieu]) / 2;
+    }
+
+    function calculerMedianesEvaluationsParClasse(tMin, tMax, resListeParam) {
+      const resListe = resListeParam || analyserResultatsTendance(tMin, tMax);
+      const resMap = new Map(resListe.map(e => [e.idEleve, e]));
+      const classesFiltre = obtenirClassesSelectionnees();
+      const actifs = listeEleves.filter(e => (!e.dateSortie || e.dateSortie === '-') && (!classesFiltre || classesFiltre.has(e.classe)));
+
+      const parClasse = new Map();
+      const toutesValeurs = [];
+      actifs.forEach(eleve => {
+        const r = resMap.get(eleve.id);
+        const n = r ? (r.totalLignes || 0) : 0;
+        if (!parClasse.has(eleve.classe)) parClasse.set(eleve.classe, []);
+        parClasse.get(eleve.classe).push(n);
+        toutesValeurs.push(n);
+      });
+
+      // Médiane de repli à l'échelle de l'établissement : si une classe a trop peu de
+      // données propres (import partiel, début d'année...), on se rabat sur cette valeur
+      // plutôt que de désactiver silencieusement la détection pour toute la classe.
+      const medianeEtablissement = calculerMediane(toutesValeurs);
+
+      const medianes = new Map();
+      parClasse.forEach((valeurs, classe) => {
+        const medianeClasse = calculerMediane(valeurs);
+        medianes.set(classe, medianeClasse >= configScore.seuilRuptureMedianeMin ? medianeClasse : medianeEtablissement);
+      });
+      return medianes;
+    }
+
+    function detecterRuptureDeSuivi(totalDemiJournees, totalLignesEleve, medianeReference) {
+      const c = configScore;
+      if (medianeReference < c.seuilRuptureMedianeMin) return false;
+      const ratioAbs = (totalDemiJournees || 0) / Math.max(1, c.seuilRuptureAbsDemiJ);
+      const ratioEval = (totalLignesEleve || 0) / medianeReference;
+      return ratioAbs >= c.seuilRuptureRatioAbs && ratioEval <= c.seuilRuptureRatioEval;
+    }
+
+    // ============================================================
+    // V2 : SCORE DE RISQUE COMPOSITE
+    // ============================================================
+
+    function calculerScoreRisque(params) {
+      const abs = params.abs, res = params.res, nbPunitions = params.nbPunitions, isRedoublant = params.isRedoublant;
+      const concentrationDetectee = !!params.concentrationDetectee;
+      const c = configScore;
+      const totalNJ = (abs && abs.totalDemiJNonJust) || 0;
+      const totalJ = (abs && abs.totalDemiJJust) || 0;
+      const totalRetards = (abs && abs.totalRetards) || 0;
+
+      const scoreAbsNJ = Math.min(1, totalNJ / Math.max(1, c.seuilAbsNonJustCritique)) * c.poidsAbsNonJust;
+      const scoreAbsJ = Math.min(1, totalJ / Math.max(1, c.seuilAbsNonJustCritique * 2)) * c.poidsAbsJust;
+      const scoreRetards = Math.min(1, totalRetards / Math.max(1, c.seuilRetardsCritique)) * c.poidsRetards;
+
+      const moyenne = res ? res.moyenne : null;
+      const pente = res ? res.pente : 0;
+      const tauxNonNote = res && typeof res.tauxNonNote === 'number' ? res.tauxNonNote : 0;
+      const scoreRes = (moyenne !== null && moyenne !== undefined && moyenne < 10) ? Math.min(1, (10 - moyenne) / 10) * c.poidsResultats : 0;
+      const scorePente = (res && pente < 0) ? Math.min(1, Math.abs(pente)) * c.poidsPente : 0;
+      const scoreDevoirsNonRendus = Math.min(1, tauxNonNote / Math.max(0.01, c.seuilTauxNonRenduCritique)) * c.poidsDevoirsNonRendus;
+
+      const scorePun = Math.min(1, (nbPunitions || 0) / Math.max(1, c.seuilPunitionsCritique)) * c.poidsPunitions;
+      const scoreRedoub = isRedoublant ? c.poidsRedoublement : 0;
+      const scoreConcentration = concentrationDetectee ? c.poidsConcentrationMatiere : 0;
+
+      let score = scoreAbsNJ + scoreAbsJ + scoreRetards + scoreRes + scorePente + scoreDevoirsNonRendus + scorePun + scoreRedoub + scoreConcentration;
+      score = Math.round(Math.min(100, score));
+
+      const ruptureDeSuivi = !!params.ruptureDeSuivi;
+
+      let statutLibelle, statutStyle;
+      if (ruptureDeSuivi) {
+        score = 100;
+        statutLibelle = '🟣 Décrochage avéré';
+        statutStyle = 'background-color:#f5f3ff;color:#5b21b6;border:1px solid #ddd6fe;font-weight:bold;';
+      } else if (score >= c.seuilCritique) {
+        statutLibelle = '🔴 Critique';
+        statutStyle = 'background-color:#fef2f2;color:#991b1b;border:1px solid #fecaca;font-weight:bold;';
+      } else if (score >= c.seuilVigilance) {
+        statutLibelle = '🟠 Vigilance';
+        statutStyle = 'background-color:#fff7ed;color:#c2410c;border:1px solid #ffedd5;font-weight:bold;';
+      } else if (score >= c.seuilSuivi) {
+        statutLibelle = '🟡 Suivi';
+        statutStyle = 'background-color:#fefce8;color:#854d0e;border:1px solid #fef08a;font-weight:bold;';
+      } else {
+        statutLibelle = "🟢 Pas d'alerte";
+        statutStyle = 'background-color:#f0fdf4;color:#166534;border:1px solid #bbf7d0;';
+      }
+
+      return {
+        score, statutLibelle, statutStyle, ruptureDeSuivi,
+        detail: { scoreAbsNJ, scoreAbsJ, scoreRetards, scoreRes, scorePente, scoreDevoirsNonRendus, scorePun, scoreRedoub, scoreConcentration }
+      };
+    }
+
+    function analyserRisqueGlobal(tMin, tMax) {
+      const absListe = analyserAbsencesRetards(tMin, tMax);
+      const resListe = analyserResultatsTendance(tMin, tMax);
+      const absMap = new Map(absListe.map(e => [e.idEleve, e]));
+      const resMap = new Map(resListe.map(e => [e.idEleve, e]));
+      const punMap = new Map();
+      donneesPunitions.forEach(p => {
+        if (p.idEleve && !p.ambigu) punMap.set(p.idEleve, (punMap.get(p.idEleve) || 0) + p.punitions);
+      });
+
+      const classesFiltre = obtenirClassesSelectionnees();
+      const actifs = listeEleves.filter(e => (!e.dateSortie || e.dateSortie === '-') && (!classesFiltre || classesFiltre.has(e.classe)));
+      const medianesClasse = calculerMedianesEvaluationsParClasse(tMin, tMax, resListe);
+
+      const resultats = actifs.map(eleve => {
+        const abs = absMap.get(eleve.id) || { totalDemiJNonJust: 0, totalDemiJJust: 0, totalDemiJournees: 0, totalHCours: 0, totalRetards: 0, concentrationDetectee: false, matiereDominante: null, pctMatiereDominante: 0 };
+        const resE = resMap.get(eleve.id) || null;
+        const nbPunitions = punMap.get(eleve.id) || 0;
+        const medianeClasse = medianesClasse.get(eleve.classe) || 0;
+        const totalLignesEleve = resE ? (resE.totalLignes || 0) : 0;
+        const totalAbsToutesConfondues = (abs.totalDemiJNonJust || 0) + (abs.totalDemiJJust || 0);
+        const ruptureDeSuivi = detecterRuptureDeSuivi(totalAbsToutesConfondues, totalLignesEleve, medianeClasse);
+        const { score, statutLibelle, statutStyle, detail } = calculerScoreRisque({
+          abs, res: resE ? { moyenne: resE.moyenne, pente: resE.pente, tauxNonNote: resE.tauxNonNote } : null,
+          nbPunitions, isRedoublant: eleve.redoublement === 'Oui', concentrationDetectee: abs.concentrationDetectee,
+          ruptureDeSuivi
+        });
+        return {
+          idEleve: eleve.id, nomPrenom: `${eleve.nom.toUpperCase()} ${eleve.prenom}`, classe: eleve.classe,
+          isRedoublant: eleve.redoublement === 'Oui', isBoursier: eleve.bourses !== 'Non' && eleve.bourses !== '-',
+          homonymePossible: !!eleve.homonymePossible,
+          score, statutLibelle, statutStyle, detail, ruptureDeSuivi,
+          moyenneAffichage: resE ? resE.moyenneAffichage : '-',
+          totalDemiJNonJust: abs.totalDemiJNonJust || 0, totalDemiJJust: abs.totalDemiJJust || 0,
+          totalRetards: abs.totalRetards || 0, nbPunitions,
+          concentrationDetectee: !!abs.concentrationDetectee, matiereDominante: abs.matiereDominante,
+          tauxNonNote: resE ? resE.tauxNonNote : 0,
+          totalLignesEleve, medianeClasse
+        };
+      });
+
+      resultats.sort((a, b) => {
+        let va = a[triAnalyseRisque.champ];
+        let vb = b[triAnalyseRisque.champ];
+        if (va === undefined || va === null) va = '';
+        if (vb === undefined || vb === null) vb = '';
+        if (!isNaN(parseFloat(va)) && !isNaN(parseFloat(vb))) {
+          return triAnalyseRisque.ordre === 'asc' ? parseFloat(va) - parseFloat(vb) : parseFloat(vb) - parseFloat(va);
+        }
+        return triAnalyseRisque.ordre === 'asc' ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+      });
+
+      return resultats;
+    }
+
+    function barreScore(label, valeur, max) {
+      const pct = max > 0 ? Math.min(100, (valeur / max) * 100) : 0;
+      return `<div class="score-bar-row">
+        <div class="score-bar-label">${label}</div>
+        <div class="score-bar-track"><div class="score-bar-fill" style="width:${pct}%;"></div></div>
+        <div class="score-bar-value">${valeur.toFixed(1)} / ${max}</div>
+      </div>`;
+    }
+
+    function enregistrerInstantane() {
+      if (!listeEleves.length) { alert("Importez d'abord la liste des élèves."); return; }
+      const donnees = analyserRisqueGlobal(DATE_DEBUT_ANNEE, DATE_FIN_ANNEE);
+      const horodatage = Date.now();
+      donnees.forEach(d => {
+        const eleve = mapElevesIndexById.get(d.idEleve);
+        if (!eleve) return;
+        if (!eleve.historiqueStatuts) eleve.historiqueStatuts = [];
+        eleve.historiqueStatuts.push({ date: horodatage, score: d.score, statutLibelle: d.statutLibelle });
+      });
+      alert(`Instantané enregistré pour ${donnees.length} élève(s) (classes actuellement sélectionnées, année scolaire entière). Consultable dans la fiche individuelle de chaque élève, section "Historique du statut de risque".`);
+    }
+
+    // ============================================================
+    // V2 : MÉTHODE DE CALCUL — EXEMPLES FICTIFS PÉDAGOGIQUES
+    // ============================================================
+
+    function ligneExplication(libelle, formule, valeur, max) {
+      return `<tr style="border-bottom:1px solid var(--border);">
+        <td style="padding:8px;">${libelle}</td>
+        <td style="padding:8px; font-family: ui-monospace, monospace; font-size:0.8rem; color:var(--text-muted);">${formule}</td>
+        <td style="padding:8px; text-align:right;"><b>${valeur.toFixed(1)}</b> / ${max}</td>
+      </tr>`;
+    }
+
+    function construireExempleFictif(titre, contexte, donneesEleve) {
+      const c = configScore;
+      const { score, statutLibelle, statutStyle, detail, ruptureDeSuivi } = calculerScoreRisque(donneesEleve);
+
+      let html = `<div class="fiche-box" style="background: var(--surface); border: 1px solid var(--border);">`;
+      html += `<h4>${titre}</h4>`;
+      html += `<p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">${contexte}</p>`;
+
+      if (ruptureDeSuivi) {
+        html += `<div class="warning-banner" style="background:#f5f3ff; border-color:#ddd6fe; color:#5b21b6; margin-bottom:12px;">🟣 Le nombre d'évaluations de cet élève est très inférieur à celui de sa classe sur la même période, combiné à une forte absence non justifiée : le statut « Décrochage avéré » est appliqué directement, et le score forcé à 100, indépendamment du détail ci-dessous.</div>`;
+      }
+
+      html += `<table style="width:100%; border-collapse:collapse; font-size:0.85rem; margin-bottom:12px;">`;
+      html += `<tr style="background:#f8fafc; text-align:left;"><th style="padding:8px;">Composante</th><th style="padding:8px;">Calcul appliqué</th><th style="padding:8px; text-align:right;">Points</th></tr>`;
+
+      const totalNJ = donneesEleve.abs.totalDemiJNonJust || 0;
+      const totalJ = donneesEleve.abs.totalDemiJJust || 0;
+      const totalRetardsEx = donneesEleve.abs.totalRetards || 0;
+      html += ligneExplication(
+        `Absences non justifiées <span style="color:var(--text-muted);">(${totalNJ} demi-j.)</span>`,
+        `min(1, ${totalNJ}/${c.seuilAbsNonJustCritique}) × ${c.poidsAbsNonJust}`,
+        detail.scoreAbsNJ, c.poidsAbsNonJust
+      );
+      html += ligneExplication(
+        `Absences justifiées <span style="color:var(--text-muted);">(${totalJ} demi-j.)</span>`,
+        `min(1, ${totalJ}/${c.seuilAbsNonJustCritique * 2}) × ${c.poidsAbsJust}`,
+        detail.scoreAbsJ, c.poidsAbsJust
+      );
+      html += ligneExplication(
+        `Retards répétés <span style="color:var(--text-muted);">(${totalRetardsEx} retard(s))</span>`,
+        `min(1, ${totalRetardsEx}/${c.seuilRetardsCritique}) × ${c.poidsRetards}`,
+        detail.scoreRetards, c.poidsRetards
+      );
+      const moyTxt = donneesEleve.res && donneesEleve.res.moyenne !== null && donneesEleve.res.moyenne !== undefined ? donneesEleve.res.moyenne.toFixed(1) + '/20' : 'aucune note';
+      html += ligneExplication(
+        `Résultats scolaires <span style="color:var(--text-muted);">(moyenne ${moyTxt})</span>`,
+        donneesEleve.res && donneesEleve.res.moyenne < 10 ? `min(1, (10−${donneesEleve.res.moyenne.toFixed(1)})/10) × ${c.poidsResultats}` : 'moyenne ≥ 10 ou absente → 0 point',
+        detail.scoreRes, c.poidsResultats
+      );
+      const penteTxt = donneesEleve.res ? (donneesEleve.res.pente >= 0 ? '+' : '') + donneesEleve.res.pente.toFixed(2) : 'N/A';
+      html += ligneExplication(
+        `Tendance des notes <span style="color:var(--text-muted);">(pente ${penteTxt})</span>`,
+        donneesEleve.res && donneesEleve.res.pente < 0 ? `min(1, |${donneesEleve.res.pente.toFixed(2)}|) × ${c.poidsPente}` : 'pente ≥ 0 → 0 point',
+        detail.scorePente, c.poidsPente
+      );
+      const tauxNonNoteTxt = donneesEleve.res && typeof donneesEleve.res.tauxNonNote === 'number' ? Math.round(donneesEleve.res.tauxNonNote * 100) + '%' : '0%';
+      html += ligneExplication(
+        `Devoirs non rendus / non notés <span style="color:var(--text-muted);">(${tauxNonNoteTxt} des évaluations)</span>`,
+        `min(1, ${(donneesEleve.res && donneesEleve.res.tauxNonNote) || 0}/${c.seuilTauxNonRenduCritique}) × ${c.poidsDevoirsNonRendus}`,
+        detail.scoreDevoirsNonRendus, c.poidsDevoirsNonRendus
+      );
+      html += ligneExplication(
+        `Punitions / discipline <span style="color:var(--text-muted);">(${donneesEleve.nbPunitions} punition(s))</span>`,
+        `min(1, ${donneesEleve.nbPunitions}/${c.seuilPunitionsCritique}) × ${c.poidsPunitions}`,
+        detail.scorePun, c.poidsPunitions
+      );
+      html += ligneExplication(
+        `Redoublement <span style="color:var(--text-muted);">(${donneesEleve.isRedoublant ? 'oui' : 'non'})</span>`,
+        donneesEleve.isRedoublant ? `${c.poidsRedoublement} point(s) forfaitaires` : 'non redoublant → 0 point',
+        detail.scoreRedoub, c.poidsRedoublement
+      );
+      html += ligneExplication(
+        `Concentration sur une matière <span style="color:var(--text-muted);">(${donneesEleve.concentrationDetectee ? 'détectée' : 'non détectée'})</span>`,
+        donneesEleve.concentrationDetectee ? `${c.poidsConcentrationMatiere} point(s) forfaitaires` : 'seuil non atteint → 0 point',
+        detail.scoreConcentration, c.poidsConcentrationMatiere
+      );
+      html += `</table>`;
+
+      html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; background:#f8fafc; border-radius:8px;">`;
+      html += `<span style="font-weight:600; font-size:0.9rem;">Score total = somme des points ci-dessus</span>`;
+      html += `<span class="badge-tag" style="${statutStyle} padding:6px 14px; border-radius:8px; font-size:1rem;">${score}/100 — ${statutLibelle}</span>`;
+      html += `</div>`;
+      html += `</div>`;
+      return html;
+    }
+
+    function ouvrirModalMethodeCalcul() {
+      const c = configScore;
+      const totalMax = c.poidsAbsNonJust + c.poidsAbsJust + c.poidsRetards + c.poidsResultats + c.poidsPente + c.poidsDevoirsNonRendus + c.poidsPunitions + c.poidsRedoublement + c.poidsConcentrationMatiere;
+      let html = `<p style="font-size:0.9rem; margin-bottom:16px;">Le score additionne, pour chaque élève, des points plafonnés par indicateur. Chaque composante est calculée puis limitée à sa pondération maximale (réglable dans <b>Paramètres</b>), avant d'être additionnée. Les deux exemples ci-dessous sont <b>fictifs</b> et utilisent les pondérations actuellement configurées (total maximum théorique : ${totalMax} points, plafonné à 100).</p>`;
+
+      html += `<div style="display:grid; grid-template-columns: 1fr; gap:16px;">`;
+
+      html += construireExempleFictif(
+        '🧑‍🎓 Exemple fictif 1 — Léa M., 3e (situation qui alerte)',
+        "En trois mois : de nombreuses absences non justifiées et des retards répétés concentrés sur un même cours, une moyenne en dessous de 10 qui continue de baisser, plusieurs devoirs non rendus, plusieurs punitions, et une situation de redoublement.",
+        {
+          abs: { totalDemiJNonJust: 14, totalDemiJJust: 3, totalRetards: 6 },
+          res: { moyenne: 7.4, pente: -0.35, tauxNonNote: 0.35 },
+          nbPunitions: 5, isRedoublant: true,
+          concentrationDetectee: true
+        }
+      );
+
+      html += construireExempleFictif(
+        '🧑‍🎓 Exemple fictif 2 — Nathan B., 3e (situation rassurante)',
+        "Sur la même période : quasiment pas d'absences ni de retards, une moyenne confortable en légère progression, aucune punition, tous les devoirs rendus, non redoublant.",
+        {
+          abs: { totalDemiJNonJust: 1, totalDemiJJust: 2, totalRetards: 0 },
+          res: { moyenne: 13.8, pente: 0.25, tauxNonNote: 0.03 },
+          nbPunitions: 0, isRedoublant: false,
+          concentrationDetectee: false
+        }
+      );
+
+      html += construireExempleFictif(
+        '🧑‍🎓 Exemple fictif 3 — Karim T., 4e (a cessé de venir en classe)',
+        "Sur la période : absences massives (justifiées et non justifiées confondues), au point que les enseignants n'ont quasiment plus l'occasion de l'évaluer — 0 évaluation enregistrée, contre 12 en médiane pour ses camarades de classe sur la même période. Aucune note, donc aucune pénalité sur les composantes « résultats » ou « tendance » si on s'arrêtait au calcul additif classique.",
+        {
+          abs: { totalDemiJNonJust: 18, totalDemiJJust: 0, totalRetards: 1 },
+          res: null,
+          nbPunitions: 0, isRedoublant: false,
+          concentrationDetectee: false,
+          ruptureDeSuivi: true
+        }
+      );
+
+      html += `</div>`;
+      html += `<p style="font-size:0.8rem; color:var(--text-muted); margin-top:16px;">Ces profils sont volontairement contrastés à des fins pédagogiques. Dans la réalité, la plupart des situations se situent entre ces extrêmes — d'où l'intérêt des statuts intermédiaires (🟠 Vigilance, 🟡 Suivi). Le nouvel indicateur « Concentration sur une matière » signale un possible évitement (matière ou enseignant), à interpréter avec l'équipe pédagogique plutôt qu'automatiquement. Le statut « 🟣 Décrochage avéré » (exemple 3) prime sur le calcul additif : il se déclenche uniquement quand l'absence de notes s'explique par une forte absence non justifiée plutôt que par un simple manque de données récentes.</p>`;
+
+      document.getElementById('modalMethodeCalculContent').innerHTML = html;
+      document.getElementById('modalMethodeCalcul').classList.add('active');
+    }
+
+    function fermerModalMethodeCalcul() {
+      document.getElementById('modalMethodeCalcul').classList.remove('active');
+    }
+
+    // ============================================================
+    // RENDU DES VUES D'ANALYSE
+    // ============================================================
+
+    function calculerLimiteAffichage() {
       const checkTous = document.getElementById('checkTousEleves');
       let limit = parseInt(document.getElementById('nbPrioritaire').value, 10) || 10;
       if (checkTous && checkTous.checked) {
         limit = listeEleves.filter(e => !e.dateSortie || e.dateSortie === '-').length || 1;
       }
+      return limit;
+    }
 
+    function rendreVueAbsencesRetards() {
+      const valMin = parseInt(document.getElementById('sliderMin').value, 10);
+      const valMax = parseInt(document.getElementById('sliderMax').value, 10);
+      const tMin = DATE_DEBUT_ANNEE + (valMin * 86400000);
+      const tMax = DATE_DEBUT_ANNEE + (valMax * 86400000);
+      const limit = calculerLimiteAffichage();
       donneesAbsencesAnalyseActuelle = analyserAbsencesRetards(tMin, tMax).slice(0, limit);
       afficherTableauAnalyseAbsences(donneesAbsencesAnalyseActuelle);
     }
 
     function afficherTableauAnalyseAbsences(data) {
-      let html = data.length === 0 ? `<p class="empty-state">Aucune donnée trouvée sur cette période ou pour ces classes.</p>` : `<table><thead><tr><th onclick="trierTableauAnalyse('absences', 'nomPrenom')">Nom Prénom ↕</th><th onclick="trierTableauAnalyse('absences', 'classe')">Classe ↕</th><th onclick="trierTableauAnalyse('absences', 'totalDemiJournees')">Total Absences ↕</th></tr></thead><tbody>`;
-      
+      let html = data.length === 0 ? `<p class="empty-state">Aucune donnée trouvée sur cette période ou pour ces classes.</p>` : `<table><thead><tr><th onclick="trierTableauAnalyse('absences', 'nomPrenom')">Nom Prénom ↕</th><th onclick="trierTableauAnalyse('absences', 'classe')">Classe ↕</th><th onclick="trierTableauAnalyse('absences', 'totalDemiJNonJust')">Non justifiées ↕</th><th onclick="trierTableauAnalyse('absences', 'totalDemiJournees')">Total Absences ↕</th><th onclick="trierTableauAnalyse('absences', 'totalRetards')">Retards ↕</th></tr></thead><tbody>`;
+
       data.forEach((e) => {
         const badgeRedoublement = e.isRedoublant ? `<span class="badge-tag badge-redoublement">R</span>` : '';
         const rowClass = e.isBoursier ? 'clickable-row row-boursier' : 'clickable-row';
+        const nomAff = modeAnonyme ? (mapElevesIndexById.get(e.idEleve) ? mapElevesIndexById.get(e.idEleve).pseudo : 'Élève') : e.nomPrenom;
+        const badgeConcentration = e.concentrationDetectee ? ` <span class="badge-tag" style="background:#fef9c3; color:#854d0e;" title="${Math.round(e.pctMatiereDominante * 100)}% des événements concentrés sur ${e.matiereDominante}">🎯 ${e.matiereDominante}</span>` : '';
 
-        html += `<tr class="${rowClass}" onclick="ouvrirDetailEleveAbsencesParNom('${e.nomPrenom}')">
-          <td><b>${e.nomPrenom}</b> ${badgeRedoublement}</td>
+        html += `<tr class="${rowClass}" onclick="ouvrirDetailEleveAbsencesParId('${e.idEleve}')">
+          <td><b>${nomAff}</b> ${badgeRedoublement}${e.homonymePossible ? ' ⚠️' : ''}${badgeConcentration}</td>
           <td><span class="badge-tag">${e.classe}</span></td>
+          <td><span class="badge-tag" style="background:#fee2e2; color:#991b1b; font-weight:bold;">${e.totalDemiJNonJust} demi-j.</span></td>
           <td><span class="badge-tag" style="background:#ffedd5; color:#c2410c; font-weight:bold;">${e.totalDemiJournees} demi-j. (${e.totalHCours.toFixed(1)}h)</span></td>
+          <td><span class="badge-tag" style="background:#e0e7ff; color:#3730a3; font-weight:bold;">${e.totalRetards}</span></td>
         </tr>`;
       });
       html += `</tbody></table>`;
@@ -2018,18 +2950,22 @@
       document.getElementById('modalAnalyseContent').innerHTML = html;
     }
 
-    function ouvrirDetailEleveAbsencesParNom(nomPrenom) {
-      const eleve = donneesAbsencesAnalyseActuelle.find(e => e.nomPrenom === nomPrenom);
+    function ouvrirDetailEleveAbsencesParId(idEleve) {
+      const eleve = donneesAbsencesAnalyseActuelle.find(e => e.idEleve === idEleve);
       if (!eleve) return;
 
       document.getElementById('modalDetailTitle').textContent = `Détail des absences : ${eleve.nomPrenom} (${eleve.classe})`;
-      let html = `<div style="font-size:0.9rem; margin-bottom:12px; font-weight:600; color:var(--text-muted);">Total cumulé : ${eleve.totalDemiJournees} demi-j. (${eleve.totalHCours.toFixed(1)}h)</div>`;
-      
+      let html = `<div style="font-size:0.9rem; margin-bottom:8px; font-weight:600; color:var(--text-muted);">Total cumulé : ${eleve.totalDemiJournees} demi-j. (${eleve.totalHCours.toFixed(1)}h) — dont ${eleve.totalDemiJNonJust} demi-j. non justifiées — ${eleve.totalRetards} retard(s)</div>`;
+      if (eleve.concentrationDetectee) {
+        html += `<div class="warning-banner" style="margin-bottom:12px;">🎯 ${Math.round(eleve.pctMatiereDominante * 100)}% des absences/retards de cet élève concernent <b>${eleve.matiereDominante}</b> — signal possible d'évitement d'une matière ou d'un enseignant, à vérifier avec l'équipe pédagogique.</div>`;
+      }
+
       html += `<div style="max-height: 50vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">`;
       html += `<table style="width:100%; border-collapse:collapse; font-size:0.875rem;">`;
       html += `<thead><tr style="background:#f8fafc; text-align:left;">`;
       html += `<th style="padding:10px; border-bottom:1px solid var(--border);">Nature</th>`;
       html += `<th style="padding:10px; border-bottom:1px solid var(--border);">Date</th>`;
+      html += `<th style="padding:10px; border-bottom:1px solid var(--border);">Matière</th>`;
       html += `<th style="padding:10px; border-bottom:1px solid var(--border);">H. Cours</th>`;
       html += `<th style="padding:10px; border-bottom:1px solid var(--border);">Nb. demi-journée</th>`;
       html += `<th style="padding:10px; border-bottom:1px solid var(--border);">Justificatif</th>`;
@@ -2038,11 +2974,13 @@
 
       eleve.details.forEach(d => {
         const estNonJustifie = (d.justificatif || '').trim().toLowerCase() === 'non';
-        const styleLigne = estNonJustifie ? 'background-color: #fee2e2; color: #991b1b;' : '';
+        const estUnRetard = estRetard(d.nature);
+        const styleLigne = estNonJustifie ? 'background-color: #fee2e2; color: #991b1b;' : (estUnRetard ? 'background-color: #eef2ff;' : '');
 
         html += `<tr style="border-bottom:1px solid var(--border); ${styleLigne}">`;
         html += `<td style="padding:10px;"><span class="badge-tag">${d.nature}</span></td>`;
         html += `<td style="padding:10px;">${d.date}</td>`;
+        html += `<td style="padding:10px;">${d.matiere || '-'}</td>`;
         html += `<td style="padding:10px;"><b>${d.hCours}h</b></td>`;
         html += `<td style="padding:10px;">${d.nbDemiJournee}</td>`;
         html += `<td style="padding:10px;"><b>${d.justificatif}</b></td>`;
@@ -2064,28 +3002,23 @@
       const valMax = parseInt(document.getElementById('sliderMax').value, 10);
       const tMin = DATE_DEBUT_ANNEE + (valMin * 86400000);
       const tMax = DATE_DEBUT_ANNEE + (valMax * 86400000);
-
-      const checkTous = document.getElementById('checkTousEleves');
-      let limit = parseInt(document.getElementById('nbPrioritaire').value, 10) || 10;
-      if (checkTous && checkTous.checked) {
-        limit = listeEleves.filter(e => !e.dateSortie || e.dateSortie === '-').length || 1;
-      }
-
+      const limit = calculerLimiteAffichage();
       donneesResultatsAnalyseActuelle = analyserResultatsTendance(tMin, tMax).slice(0, limit);
       afficherTableauAnalyseResultats(donneesResultatsAnalyseActuelle);
     }
 
     function afficherTableauAnalyseResultats(data) {
       let html = data.length === 0 ? `<p class="empty-state">Aucun élève trouvé sur cette période selon les critères actuels.</p>` : `<table><thead><tr><th onclick="trierTableauAnalyse('resultats', 'nomPrenom')">Nom Prénom ↕</th><th onclick="trierTableauAnalyse('resultats', 'classe')">Classe ↕</th><th onclick="trierTableauAnalyse('resultats', 'moyenne')">Moyenne ↕</th><th onclick="trierTableauAnalyse('resultats', 'tauxReussite')">Taux de Réussite (≥10/20) ↕</th><th onclick="trierTableauAnalyse('resultats', 'pente')">Tendance ↕</th><th onclick="trierTableauAnalyse('resultats', 'statutLibelle')">Statut / Alerte ↕</th></tr></thead><tbody>`;
-      
+
       data.forEach((e) => {
         const badgeRedoublement = e.isRedoublant ? `<span class="badge-tag badge-redoublement">R</span>` : '';
         const rowClass = e.isBoursier ? 'clickable-row row-boursier' : 'clickable-row';
         const couleurPente = e.pente < 0 ? 'color: #991b1b; background-color: #fef2f2;' : 'color: #166534; background-color: #f0fdf4;';
         const couleurTaux = e.tauxReussite < 50 ? 'color: #991b1b; background-color: #fef2f2;' : 'color: #166534; background-color: #f0fdf4;';
+        const nomAff = modeAnonyme ? (mapElevesIndexById.get(e.idEleve) ? mapElevesIndexById.get(e.idEleve).pseudo : 'Élève') : e.nomPrenom;
 
-        html += `<tr class="${rowClass}" onclick="ouvrirDetailResultatsEleveParNom('${e.nomPrenom}')">
-          <td><b>${e.nomPrenom}</b> ${badgeRedoublement}</td>
+        html += `<tr class="${rowClass}" onclick="ouvrirDetailResultatsEleveParId('${e.idEleve}')">
+          <td><b>${nomAff}</b> ${badgeRedoublement}${e.homonymePossible ? ' ⚠️' : ''}</td>
           <td><span class="badge-tag">${e.classe}</span></td>
           <td><b>${e.moyenneAffichage} / 20</b></td>
           <td><span class="badge-tag" style="${couleurTaux} font-weight:bold; padding:4px 8px;"><b>${e.tauxReussite}%</b></span></td>
@@ -2098,17 +3031,17 @@
       document.getElementById('modalAnalyseContent').innerHTML = html;
     }
 
-    function ouvrirDetailResultatsEleveParNom(nomPrenom) {
-      const eleve = donneesResultatsAnalyseActuelle.find(e => e.nomPrenom === nomPrenom);
+    function ouvrirDetailResultatsEleveParId(idEleve) {
+      const eleve = donneesResultatsAnalyseActuelle.find(e => e.idEleve === idEleve);
       if (!eleve) return;
 
       document.getElementById('modalDetailResultatsTitle').textContent = `Détail des résultats : ${eleve.nomPrenom} (${eleve.classe})`;
-      
+
       let html = `<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">`;
       html += `<div style="font-size:0.9rem; font-weight:600; color:var(--text-muted);">Moyenne globale : ${eleve.moyenneAffichage} / 20 | Taux de réussite : ${eleve.tauxReussite}% (${eleve.detailsNotes.length} évaluation(s))</div>`;
-      html += `<button class="btn btn-primary" onclick="ouvrirGraphiqueEleveParNom('${eleve.nomPrenom}')">📊 Graphique</button>`;
+      html += `<button class="btn btn-primary" onclick="ouvrirGraphiqueEleveParId('${eleve.idEleve}')">📊 Graphique</button>`;
       html += `</div>`;
-      
+
       html += `<div style="max-height: 50vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">`;
       html += `<table style="width:100%; border-collapse:collapse; font-size:0.875rem;">`;
       html += `<thead><tr style="background:#f8fafc; text-align:left;">`;
@@ -2137,14 +3070,14 @@
       document.getElementById('modalDetailResultatsEleve').classList.remove('active');
     }
 
-    function ouvrirGraphiqueEleveParNom(nomPrenom) {
-      const eleve = donneesResultatsAnalyseActuelle.find(e => e.nomPrenom === nomPrenom);
+    function ouvrirGraphiqueEleveParId(idEleve) {
+      const eleve = donneesResultatsAnalyseActuelle.find(e => e.idEleve === idEleve);
       if (!eleve) return;
 
       document.getElementById('modalDetailResultatsEleve').classList.remove('active');
       document.getElementById('modalGraphiqueEleve').classList.add('active');
       document.getElementById('modalGraphiqueTitle').textContent = `Trajectoire : ${eleve.nomPrenom}`;
-      
+
       window.donneesGraphiqueActuel = eleve.detailsNotes;
       tracerGraphique(window.donneesGraphiqueActuel, null);
     }
@@ -2152,6 +3085,120 @@
     function fermerModalGraphique() {
       document.getElementById('modalGraphiqueEleve').classList.remove('active');
     }
+
+    // ============================================================
+    // V2 : VUE RISQUE GLOBAL
+    // ============================================================
+
+    function rendreVueRisqueGlobal() {
+      const valMin = parseInt(document.getElementById('sliderMin').value, 10);
+      const valMax = parseInt(document.getElementById('sliderMax').value, 10);
+      const tMin = DATE_DEBUT_ANNEE + (valMin * 86400000);
+      const tMax = DATE_DEBUT_ANNEE + (valMax * 86400000);
+      const limit = calculerLimiteAffichage();
+      donneesRisqueAnalyseActuelle = analyserRisqueGlobal(tMin, tMax).slice(0, limit);
+      afficherTableauAnalyseRisque(donneesRisqueAnalyseActuelle);
+    }
+
+    function afficherTableauAnalyseRisque(data) {
+      let html = data.length === 0 ? `<p class="empty-state">Aucune donnée pour ces classes / cette période.</p>` : `<table><thead><tr>
+        <th onclick="trierTableauAnalyse('risque', 'nomPrenom')">Nom Prénom ↕</th>
+        <th onclick="trierTableauAnalyse('risque', 'classe')">Classe ↕</th>
+        <th onclick="trierTableauAnalyse('risque', 'score')">Score de risque ↕</th>
+        <th>Absences (non just. / just.)</th>
+        <th onclick="trierTableauAnalyse('risque', 'totalRetards')">Retards ↕</th>
+        <th onclick="trierTableauAnalyse('risque', 'moyenneAffichage')">Moyenne ↕</th>
+        <th onclick="trierTableauAnalyse('risque', 'nbPunitions')">Punitions ↕</th>
+        <th onclick="trierTableauAnalyse('risque', 'statutLibelle')">Statut ↕</th>
+      </tr></thead><tbody>`;
+
+      data.forEach((e) => {
+        const badgeRedoublement = e.isRedoublant ? `<span class="badge-tag badge-redoublement">R</span>` : '';
+        const rowClass = e.isBoursier ? 'clickable-row row-boursier' : 'clickable-row';
+        const nomAff = modeAnonyme ? (mapElevesIndexById.get(e.idEleve) ? mapElevesIndexById.get(e.idEleve).pseudo : 'Élève') : e.nomPrenom;
+        const badgeConcentration = e.concentrationDetectee ? ` <span class="badge-tag" style="background:#fef9c3; color:#854d0e;" title="Absences/retards concentrés sur ${e.matiereDominante}">🎯</span>` : '';
+        const badgeRupture = e.ruptureDeSuivi ? ` <span class="badge-tag" style="background:#f5f3ff; color:#5b21b6;" title="Forte absence non justifiée et quasi aucune évaluation par rapport à sa classe">🟣 Rupture</span>` : '';
+
+        html += `<tr class="${rowClass}" onclick="ouvrirDetailRisqueParId('${e.idEleve}')">
+          <td><b>${nomAff}</b> ${badgeRedoublement}${e.homonymePossible ? ' ⚠️' : ''}${badgeConcentration}${badgeRupture}</td>
+          <td><span class="badge-tag">${e.classe}</span></td>
+          <td><b style="font-size:1.05rem;">${e.score}</b> / 100</td>
+          <td>${e.totalDemiJNonJust.toFixed(1)} / ${e.totalDemiJJust.toFixed(1)}</td>
+          <td>${e.totalRetards}</td>
+          <td>${e.moyenneAffichage}${e.moyenneAffichage !== '-' ? ' / 20' : ''}</td>
+          <td>${e.nbPunitions}</td>
+          <td><span class="badge-tag" style="${e.statutStyle} padding:4px 8px; border-radius:6px;">${e.statutLibelle}</span></td>
+        </tr>`;
+      });
+      html += `</tbody></table>`;
+      document.getElementById('modalAnalyseTitle').textContent = `🎯 Vue Risque Global — priorisation (${data.length} affichés)`;
+      document.getElementById('modalAnalyseContent').innerHTML = html;
+    }
+
+    function afficherDecompositionScore(detail) {
+      const c = configScore;
+      let html = '';
+      html += barreScore('Absences non justifiées', detail.scoreAbsNJ, c.poidsAbsNonJust);
+      html += barreScore('Absences justifiées', detail.scoreAbsJ, c.poidsAbsJust);
+      html += barreScore('Retards répétés', detail.scoreRetards, c.poidsRetards);
+      html += barreScore('Résultats scolaires', detail.scoreRes, c.poidsResultats);
+      html += barreScore('Tendance des notes', detail.scorePente, c.poidsPente);
+      html += barreScore('Devoirs non rendus / non notés', detail.scoreDevoirsNonRendus, c.poidsDevoirsNonRendus);
+      html += barreScore('Punitions / discipline', detail.scorePun, c.poidsPunitions);
+      html += barreScore('Redoublement', detail.scoreRedoub, c.poidsRedoublement);
+      html += barreScore('Concentration sur une matière', detail.scoreConcentration, c.poidsConcentrationMatiere);
+      return html;
+    }
+
+    function ouvrirDetailRisqueParId(idEleve) {
+      const e = donneesRisqueAnalyseActuelle.find(x => x.idEleve === idEleve);
+      if (!e) return;
+      let html = `<div style="margin-bottom:14px; font-size:0.95rem;">
+        <b>${e.nomPrenom}</b> — ${e.classe} — Score : <b>${e.score}/100</b> — ${e.statutLibelle}
+      </div>`;
+      html += `<div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:10px;">Évaluations sur la période : <b>${e.totalLignesEleve}</b> — médiane de la classe (ou de l'établissement en repli) : <b>${e.medianeClasse}</b> — absences (toutes confondues) : <b>${(e.totalDemiJNonJust + e.totalDemiJJust).toFixed(1)}</b> demi-j.</div>`;
+      if (e.ruptureDeSuivi) {
+        html += `<div class="warning-banner" style="background:#f5f3ff; border-color:#ddd6fe; color:#5b21b6; margin-bottom:12px;">🟣 <b>Rupture de suivi pédagogique probable.</b> Cet élève cumule une forte absence (${(e.totalDemiJNonJust + e.totalDemiJJust).toFixed(1)} demi-j., justifiées et non justifiées confondues) et très peu d'évaluations sur la période (${e.totalLignesEleve} contre ${e.medianeClasse} en médiane pour sa classe). Le score est forcé au maximum car l'absence de notes n'est pas un signe d'amélioration mais probablement l'effet de l'absentéisme lui-même.</div>`;
+      }
+      html += afficherDecompositionScore(e.detail);
+      if (e.concentrationDetectee) {
+        html += `<div class="warning-banner" style="margin-top:10px;">🎯 Absences/retards fortement concentrés sur <b>${e.matiereDominante}</b> — à vérifier avec l'équipe pédagogique.</div>`;
+      }
+      html += `<div class="btn-group" style="margin-top:16px;">
+        <button class="btn btn-primary" onclick="fermerModalDetail(); switchTab('recherche'); selectionnerEleveRecherche('${e.idEleve}');">📋 Ouvrir la fiche complète</button>
+      </div>`;
+      document.getElementById('modalDetailTitle').textContent = `Détail du score — ${e.nomPrenom}`;
+      document.getElementById('modalDetailContent').innerHTML = html;
+      document.getElementById('modalDetailEleve').classList.add('active');
+    }
+
+    // ============================================================
+    // MODALE D'ANALYSE (ouverture générique)
+    // ============================================================
+
+    function ouvrirModalAnalyse(typeView) {
+      modalTypeActif = typeView;
+      document.getElementById('wrapperCurseurPériode').style.display = 'block';
+      document.getElementById('checkLierCurseurs').checked = curseursLies;
+      document.getElementById('wrapperLierCurseurs').style.display = (typeView === 'risque_global') ? 'none' : 'flex';
+
+      let actifCurseur;
+      if (typeView === 'absences_retards') actifCurseur = curseurAbsences;
+      else if (typeView === 'resultats') actifCurseur = curseurResultats;
+      else actifCurseur = curseurRisque;
+
+      document.getElementById('sliderMin').value = actifCurseur.min;
+      document.getElementById('sliderMax').value = actifCurseur.max;
+
+      mettreAJourCurseur();
+      document.getElementById('modalAnalyseView').classList.add('active');
+    }
+
+    function fermerModalAnalyse() { document.getElementById('modalAnalyseView').classList.remove('active'); }
+
+    // ============================================================
+    // GRAPHIQUE TRAJECTOIRE (canvas)
+    // ============================================================
 
     function tracerGraphique(data, pointSurvole) {
       const canvas = document.getElementById('canvasTrajectoire');
@@ -2204,7 +3251,7 @@
         let y = d.noteSur20;
         sumX += x; sumY += y; sumXY += x * y; sumX2 += x * x;
       });
-      
+
       let denom = (n * sumX2 - sumX * sumX);
       if (denom !== 0) {
         let a = (n * sumXY - sumX * sumY) / denom;
@@ -2246,7 +3293,7 @@
         const w2 = ctx.measureText(texteLigne2).width;
         const boxWidth = Math.max(w1, w2) + 16;
         const boxHeight = 38;
-        
+
         let boxX = pointSurvole.x + 12;
         let boxY = pointSurvole.y - 40;
         if (boxX + boxWidth > canvas.width - padding) boxX = pointSurvole.x - boxWidth - 12;
@@ -2265,24 +3312,10 @@
       }
     }
 
-    function ouvrirModalAnalyse(typeView) {
-      modalTypeActif = typeView;
-      document.getElementById('wrapperCurseurPériode').style.display = 'block';
-      document.getElementById('checkLierCurseurs').checked = curseursLies;
-      
-      const actifCurseur = typeView === 'absences_retards' ? curseurAbsences : curseurResultats;
-      document.getElementById('sliderMin').value = actifCurseur.min;
-      document.getElementById('sliderMax').value = actifCurseur.max;
+    // ============================================================
+    // RECHERCHE INDIVIDUELLE
+    // ============================================================
 
-      mettreAJourCurseur();
-      document.getElementById('modalAnalyseView').classList.add('active');
-    }
-
-    function fermerModalAnalyse() { document.getElementById('modalAnalyseView').classList.remove('active'); }
-    function detecterSeparateur(l) { return l.includes(';') ? ';' : (l.includes('\t') ? '\t' : ','); }
-    function viderSaisie(id) { document.getElementById(id).value = ''; }
-
-    // --- FONCTIONS DE RECHERCHE INDIVIDUELLE (Élèves actifs uniquement & sans ligne "Sortie") ---
     function gererSaisieRecherche(valeur) {
       const query = valeur.toLowerCase().trim();
       const listContainer = document.getElementById('searchSuggestionsList');
@@ -2298,12 +3331,13 @@
         return;
       }
 
+      const queryNorm = normaliserTexte(valeur);
       const resultatsMatch = listeEleves.filter(e => {
         const estSorti = e.dateSortie && e.dateSortie !== '-';
         if (estSorti) return false;
-        const nomComplet = `${e.nom} ${e.prenom}`.toLowerCase();
-        const prenomNom = `${e.prenom} ${e.nom}`.toLowerCase();
-        return nomComplet.includes(query) || prenomNom.includes(query);
+        const nomComplet = normaliserTexte(`${e.nom} ${e.prenom}`);
+        const prenomNom = normaliserTexte(`${e.prenom} ${e.nom}`);
+        return nomComplet.includes(queryNorm) || prenomNom.includes(queryNorm);
       }).slice(0, 10);
 
       if (resultatsMatch.length === 0) {
@@ -2314,8 +3348,8 @@
 
       let html = '';
       resultatsMatch.forEach(e => {
-        html += `<div class="search-suggestion-item" onclick="selectionnerEleveRecherche('${e.nom.replace(/'/g, "\\'")}', '${e.prenom.replace(/'/g, "\\'")}')">
-          <span><b>${e.nom.toUpperCase()}</b> ${e.prenom}</span>
+        html += `<div class="search-suggestion-item" onclick="selectionnerEleveRecherche('${e.id}')">
+          <span><b>${e.nom.toUpperCase()}</b> ${e.prenom}${e.homonymePossible ? ' ⚠️' : ''}</span>
           <span class="badge-tag" style="background:#e0f2fe; color:#0369a1;">${e.classe}</span>
         </div>`;
       });
@@ -2323,19 +3357,19 @@
       listContainer.style.display = 'block';
     }
 
-    function selectionnerEleveRecherche(nom, prenom) {
-      document.getElementById('inputRechercheNom').value = `${nom.toUpperCase()} ${prenom}`;
+    function selectionnerEleveRecherche(idEleve) {
+      const eleve = mapElevesIndexById.get(idEleve);
+      if (!eleve) return;
+      document.getElementById('inputRechercheNom').value = `${eleve.nom.toUpperCase()} ${eleve.prenom}`;
       document.getElementById('searchSuggestionsList').style.display = 'none';
-      eleveSelectionneRecherche = { nom, prenom };
+      eleveSelectionneRecherche = { id: idEleve };
       document.getElementById('wrapperRechercheCurseur').style.display = 'block';
-      afficherFicheCompleteEleve(nom, prenom);
+      afficherFicheCompleteEleve(idEleve);
     }
 
-    function afficherFicheCompleteEleve(nom, prenom) {
+    function afficherFicheCompleteEleve(idEleve) {
       const container = document.getElementById('containerFicheEleve');
-      const nomCompletCherche = `${nom} ${prenom}`.toLowerCase().trim();
-
-      const eleve = listeEleves.find(e => `${e.nom} ${e.prenom}`.toLowerCase().trim() === nomCompletCherche);
+      const eleve = mapElevesIndexById.get(idEleve);
       if (!eleve) {
         container.innerHTML = `<p class="empty-state">Élève introuvable.</p>`;
         container.style.display = 'block';
@@ -2345,7 +3379,7 @@
       const tMin = DATE_DEBUT_ANNEE + (curseurRecherche.min * 86400000);
       const tMax = DATE_DEBUT_ANNEE + (curseurRecherche.max * 86400000);
 
-      let notesEleve = donneesResultats.filter(r => `${r.nom} ${r.prenom}`.toLowerCase().trim() === nomCompletCherche && estDateDansIntervalle(r.date, tMin, tMax));
+      let notesEleve = donneesResultats.filter(r => r.idEleve === idEleve && estDateDansIntervalle(r.date, tMin, tMax));
       let sommeNotes = 0;
       let notesFormattees = [];
       notesEleve.forEach(r => {
@@ -2353,56 +3387,81 @@
         if (!isNaN(noteNum)) {
           sommeNotes += noteNum;
           notesFormattees.push({
-            matiere: r.matiere,
-            date: r.date,
-            moyenneClasse: r.moyenne,
-            noteSur20: noteNum,
-            noteBrute: r.noteBrute,
-            timestamp: parserDateEnTimestamp(r.date)
+            matiere: r.matiere, date: r.date, moyenneClasse: r.moyenne, noteSur20: noteNum,
+            noteBrute: r.noteBrute, timestamp: parserDateEnTimestamp(r.date)
           });
         }
       });
 
       notesFormattees.sort((a, b) => a.timestamp - b.timestamp);
-      let moyenneGenerale = notesFormattees.length > 0 ? (sommeNotes / notesFormattees.length) : '-';
+      let moyenneGenerale = notesFormattees.length > 0 ? (sommeNotes / notesFormattees.length) : null;
       let tauxReussite = notesFormattees.length > 0 ? Math.round((notesFormattees.filter(s => s.noteSur20 >= 10).length / notesFormattees.length) * 100) : '-';
       let pente = calculerPenteRegression(notesFormattees);
       let penteAffichage = notesFormattees.length >= 2 ? (pente >= 0 ? `+${pente.toFixed(2)}` : pente.toFixed(2)) : 'N/A';
+      let totalLignesResultats = notesEleve.length;
+      let tauxNonNote = totalLignesResultats > 0 ? (totalLignesResultats - notesFormattees.length) / totalLignesResultats : 0;
 
-      let statutLibelle = '🟢 Suivi';
-      let statutStyle = 'background-color: #f0fdf4; color: #166534; border: 1px solid #bbf7d0;';
-      if (typeof moyenneGenerale === 'number') {
-        if (moyenneGenerale < 8 || (moyenneGenerale >= 8 && moyenneGenerale < 10 && pente < 0)) {
-          statutLibelle = '🔴 Critique';
-          statutStyle = 'background-color: #fef2f2; color: #991b1b; border: 1px solid #fecaca; font-weight:bold;';
-        } else if ((moyenneGenerale >= 8 && moyenneGenerale < 10 && pente >= 0) || (moyenneGenerale >= 10 && moyenneGenerale < 12 && pente < 0)) {
-          statutLibelle = '🟠 Vigilance';
-          statutStyle = 'background-color: #fff7ed; color: #c2410c; border: 1px solid #ffedd5; font-weight:bold;';
-        } else if (moyenneGenerale > 10 && pente > 0) {
-          statutLibelle = '⭐ Progrès';
-          statutStyle = 'background-color: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; font-weight:bold;';
-        }
-      }
-
-      let absencesEleve = donneesAbsences.filter(a => a.nomPrenom.toLowerCase().trim() === nomCompletCherche && estDateDansIntervalle(a.date, tMin, tMax));
+      let evenementsEleve = donneesAbsences.filter(a => a.idEleve === idEleve && estDateDansIntervalle(a.date, tMin, tMax));
+      let absencesEleve = evenementsEleve.filter(a => !estRetard(a.nature));
+      let retardsEleve = evenementsEleve.filter(a => estRetard(a.nature));
       let totalDemiJ = absencesEleve.reduce((acc, curr) => acc + curr.nbDemiJournee, 0);
       let totalHCours = absencesEleve.reduce((acc, curr) => acc + curr.hCours, 0);
+      let totalDemiJNonJust = absencesEleve.filter(a => (a.justificatif || '').trim().toUpperCase() === 'NON').reduce((acc, curr) => acc + curr.nbDemiJournee, 0);
+      let totalDemiJJust = totalDemiJ - totalDemiJNonJust;
+      let totalRetards = retardsEleve.length;
 
-      let punitionsEleve = donneesPunitions.filter(p => p.nomPrenom.toLowerCase().trim() === nomCompletCherche);
+      const parMatiereEleve = {};
+      evenementsEleve.forEach(a => {
+        const mat = a.matiere && a.matiere !== '-' ? a.matiere : 'Non précisé';
+        parMatiereEleve[mat] = (parMatiereEleve[mat] || 0) + 1;
+      });
+      let matiereDominante = null, maxCountMat = 0;
+      Object.entries(parMatiereEleve).forEach(([mat, count]) => { if (count > maxCountMat) { maxCountMat = count; matiereDominante = mat; } });
+      const pctMatiereDominante = evenementsEleve.length > 0 ? maxCountMat / evenementsEleve.length : 0;
+      const concentrationDetectee = evenementsEleve.length >= configScore.seuilMinRecordsConcentration && pctMatiereDominante >= configScore.seuilPctConcentration;
+
+      let punitionsEleve = donneesPunitions.filter(p => p.idEleve === idEleve);
       let totalPunitions = punitionsEleve.reduce((acc, curr) => acc + curr.punitions, 0);
 
+      const medianesClasseFiche = calculerMedianesEvaluationsParClasse(tMin, tMax);
+      const medianeClasseEleve = medianesClasseFiche.get(eleve.classe) || 0;
+      const ruptureDeSuivi = detecterRuptureDeSuivi(totalDemiJ, totalLignesResultats, medianeClasseEleve);
+
+      const { score, statutLibelle, statutStyle, detail } = calculerScoreRisque({
+        abs: { totalDemiJNonJust, totalDemiJJust, totalRetards },
+        res: totalLignesResultats > 0 ? { moyenne: moyenneGenerale, pente, tauxNonNote } : null,
+        nbPunitions: totalPunitions,
+        isRedoublant: eleve.redoublement === 'Oui',
+        concentrationDetectee: concentrationDetectee,
+        ruptureDeSuivi: ruptureDeSuivi
+      });
+
+      const nomAff = nomAffiche(eleve);
       let html = `<div class="card" style="border-top: 4px solid var(--primary);">`;
       html += `<div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">`;
       html += `<div>`;
-      html += `<h3 style="font-size: 1.35rem; font-weight: 700;">${eleve.nom.toUpperCase()} ${eleve.prenom}</h3>`;
-      html += `<p style="color: var(--text-muted); font-size: 0.9rem;">Classe : <b>${eleve.classe}</b></p>`;
+      html += `<h3 style="font-size: 1.35rem; font-weight: 700;">${nomAff}</h3>`;
+      html += `<p style="color: var(--text-muted); font-size: 0.9rem;">Classe : <b>${eleve.classe}</b>${eleve.homonymePossible ? ' <span class="badge-tag" style="background:#fef9c3;color:#854d0e;">⚠ homonyme possible — vérifier l\'identité</span>' : ''}</p>`;
       html += `</div>`;
-      html += `<div><span class="badge-tag" style="${statutStyle} padding: 6px 12px; border-radius: 8px; font-size: 0.95rem;">${statutLibelle}</span></div>`;
+      html += `<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">`;
+      html += `<span class="badge-tag" style="${statutStyle} padding: 6px 12px; border-radius: 8px; font-size: 0.95rem;">${statutLibelle} — Score ${score}/100</span>`;
+      html += `<button class="btn btn-secondary no-print" onclick="imprimerFicheActuelle()">🖨️ PDF</button>`;
+      html += `</div>`;
+      html += `</div>`;
+
+      html += `<div style="margin-bottom:16px; padding:12px; background:#f8fafc; border-radius:8px; border:1px solid var(--border);">`;
+      html += `<div style="font-size:0.8rem; font-weight:600; margin-bottom:8px; color:var(--text-muted);">Décomposition du score de risque</div>`;
+      if (ruptureDeSuivi) {
+        html += `<div class="warning-banner" style="background:#f5f3ff; border-color:#ddd6fe; color:#5b21b6; margin-bottom:8px;">🟣 <b>Rupture de suivi pédagogique probable.</b> ${totalDemiJ.toFixed(1)} demi-j. d'absence (justifiées et non justifiées confondues) et seulement ${totalLignesResultats} évaluation(s) sur la période, contre ${medianeClasseEleve} en médiane pour sa classe. Le score est forcé au maximum : l'absence de notes n'est pas ici un signe positif mais probablement la conséquence de l'absentéisme.</div>`;
+      }
+      html += afficherDecompositionScore(detail);
+      if (concentrationDetectee) {
+        html += `<div class="warning-banner" style="margin-top:8px;">🎯 ${Math.round(pctMatiereDominante * 100)}% des absences/retards concernent <b>${matiereDominante}</b> — signal possible d'évitement, à vérifier avec l'équipe pédagogique.</div>`;
+      }
       html += `</div>`;
 
       html += `<div class="eleve-fiche-grid">`;
-      
-      // Boîte 1: Infos administratives (Sans la ligne Sortie)
+
       html += `<div class="fiche-box">`;
       html += `<h4>👤 Informations administratives</h4>`;
       html += `<div class="fiche-line"><span>Âge :</span> <b>${calculerAge(eleve.dateNaissance)}</b></div>`;
@@ -2416,19 +3475,23 @@
       html += `<div class="fiche-line"><span>Moyenne générale :</span> <b>${typeof moyenneGenerale === 'number' ? moyenneGenerale.toFixed(2) + ' / 20' : '-'}</b></div>`;
       html += `<div class="fiche-line"><span>Taux de réussite (≥10) :</span> <b>${tauxReussite !== '-' ? tauxReussite + '%' : '-'}</b></div>`;
       html += `<div class="fiche-line"><span>Tendance (pente) :</span> <b>${penteAffichage}</b></div>`;
-      html += `<div class="fiche-line"><span>Évaluations (période) :</span> <b>${notesFormattees.length}</b></div>`;
+      html += `<div class="fiche-line"><span>Évaluations notées / total :</span> <b>${notesFormattees.length} / ${totalLignesResultats}</b></div>`;
+      html += `<div class="fiche-line"><span>dont sans note exploitable :</span> <b>${Math.round(tauxNonNote * 100)}%</b></div>`;
+      html += `<div class="fiche-line" style="color:var(--text-muted);"><span>Évaluations vs médiane de la classe :</span> <b>${totalLignesResultats} / ${medianeClasseEleve}</b></div>`;
       html += `</div>`;
 
       html += `<div class="fiche-box">`;
       html += `<h4>⚠️ Vie scolaire & Discipline (Période)</h4>`;
-      html += `<div class="fiche-line"><span>Total absences :</span> <b>${totalDemiJ} demi-j. (${totalHCours.toFixed(1)}h)</b></div>`;
+      html += `<div class="fiche-line"><span>Total absences :</span> <b>${totalDemiJ.toFixed(1)} demi-j. (${totalHCours.toFixed(1)}h)</b></div>`;
+      html += `<div class="fiche-line"><span>dont non justifiées :</span> <b>${totalDemiJNonJust.toFixed(1)} demi-j.</b></div>`;
+      html += `<div class="fiche-line"><span>Retards :</span> <b>${totalRetards}</b></div>`;
       html += `<div class="fiche-line"><span>Total punitions :</span> <b>${totalPunitions}</b></div>`;
       html += `</div>`;
 
       html += `</div>`;
 
       html += `<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 16px; margin-top: 16px;">`;
-      
+
       html += `<div>`;
       html += `<h4 style="font-size: 1rem; font-weight: 600; margin-bottom: 8px;">Notes sur la période (${notesFormattees.length})</h4>`;
       if (notesFormattees.length > 0) {
@@ -2446,25 +3509,116 @@
       html += `</div>`;
 
       html += `<div>`;
-      html += `<h4 style="font-size: 1rem; font-weight: 600; margin-bottom: 8px;">Absences sur la période (${absencesEleve.length})</h4>`;
-      if (absencesEleve.length > 0) {
+      html += `<h4 style="font-size: 1rem; font-weight: 600; margin-bottom: 8px;">Absences & retards sur la période (${evenementsEleve.length})</h4>`;
+      if (evenementsEleve.length > 0) {
         html += `<div style="max-height: 220px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px;">`;
         html += `<table style="width:100%; border-collapse:collapse; font-size:0.85rem;">`;
-        html += `<tr style="background:#f8fafc; text-align:left;"><th style="padding:8px;">Nature</th><th style="padding:8px;">Date</th><th style="padding:8px;">Justifié ?</th></tr>`;
-        absencesEleve.forEach(a => {
-          html += `<tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;">${a.nature}</td><td style="padding:8px;">${a.date}</td><td style="padding:8px;"><b>${a.justificatif}</b></td></tr>`;
+        html += `<tr style="background:#f8fafc; text-align:left;"><th style="padding:8px;">Nature</th><th style="padding:8px;">Matière</th><th style="padding:8px;">Date</th><th style="padding:8px;">Justifié ?</th></tr>`;
+        evenementsEleve.forEach(a => {
+          html += `<tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;">${a.nature}</td><td style="padding:8px;">${a.matiere || '-'}</td><td style="padding:8px;">${a.date}</td><td style="padding:8px;"><b>${a.justificatif}</b></td></tr>`;
         });
         html += `</table></div>`;
       } else {
-        html += `<p style="font-size: 0.85rem; color: var(--text-muted); font-style: italic;">Aucune absence sur cette période.</p>`;
+        html += `<p style="font-size: 0.85rem; color: var(--text-muted); font-style: italic;">Aucune absence ni retard sur cette période.</p>`;
       }
       html += `</div>`;
 
       html += `</div>`;
       html += `</div>`;
 
+      // V2 : Plan d'action
+      html += `<div class="card" style="margin-top:16px;">`;
+      html += `<div class="card-title">📋 Plan d'action & suivi</div>`;
+      html += `<div class="card-subtitle">Historique des démarches engagées pour cet élève.</div>`;
+      html += `<div class="btn-group no-print" style="margin-bottom:12px;">`;
+      html += `<select id="selectTypeAction" style="min-width:200px;">
+        <option>Contact famille</option>
+        <option>Entretien élève</option>
+        <option>Commission éducative</option>
+        <option>Signalement (CPE / Assistante sociale)</option>
+        <option>Autre</option>
+      </select>`;
+      html += `<input type="text" id="inputNoteAction" placeholder="Note (facultatif)" style="flex:1; min-width:220px;">`;
+      html += `<button class="btn btn-primary" onclick="ajouterActionEleve('${eleve.id}')">➕ Ajouter</button>`;
+      html += `</div>`;
+      if (eleve.planActions && eleve.planActions.length) {
+        html += `<div style="max-height:220px; overflow-y:auto; border:1px solid var(--border); border-radius:6px;">`;
+        [...eleve.planActions].sort((a, b) => b.date - a.date).forEach(action => {
+          html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:10px; border-bottom:1px solid var(--border); font-size:0.85rem; gap:8px;">
+            <div><b>${new Date(action.date).toLocaleDateString('fr-FR')}</b> — <span class="badge-tag">${action.type}</span>${action.note ? ' — ' + action.note : ''}</div>
+            <button class="btn btn-secondary no-print" style="padding:2px 8px; font-size:0.75rem;" onclick="supprimerActionEleve('${eleve.id}','${action.id}')">Supprimer</button>
+          </div>`;
+        });
+        html += `</div>`;
+      } else {
+        html += `<p style="font-size:0.85rem; color:var(--text-muted); font-style:italic;">Aucune action enregistrée.</p>`;
+      }
+      html += `</div>`;
+
+      // V2 : Historique du statut
+      html += `<div class="card" style="margin-top:16px;">`;
+      html += `<div class="card-title">📈 Historique du statut de risque</div>`;
+      html += `<div class="card-subtitle">Instantanés enregistrés depuis l'onglet Analyse (bouton "Enregistrer un instantané").</div>`;
+      if (eleve.historiqueStatuts && eleve.historiqueStatuts.length) {
+        html += `<table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+          <tr style="background:#f8fafc; text-align:left;"><th style="padding:8px;">Date</th><th style="padding:8px;">Score</th><th style="padding:8px;">Statut</th></tr>`;
+        [...eleve.historiqueStatuts].sort((a, b) => b.date - a.date).slice(0, 15).forEach(h => {
+          html += `<tr style="border-bottom:1px solid var(--border);"><td style="padding:8px;">${new Date(h.date).toLocaleDateString('fr-FR')}</td><td style="padding:8px;"><b>${h.score}/100</b></td><td style="padding:8px;">${h.statutLibelle}</td></tr>`;
+        });
+        html += `</table>`;
+      } else {
+        html += `<p style="font-size:0.85rem; color:var(--text-muted); font-style:italic;">Aucun instantané enregistré pour cet élève. Rendez-vous dans l'onglet Analyse.</p>`;
+      }
+      html += `</div>`;
+
       container.innerHTML = html;
       container.style.display = 'block';
+    }
+
+    function ajouterActionEleve(idEleve) {
+      const eleve = mapElevesIndexById.get(idEleve);
+      if (!eleve) return;
+      const type = document.getElementById('selectTypeAction').value;
+      const note = document.getElementById('inputNoteAction').value.trim();
+      if (!eleve.planActions) eleve.planActions = [];
+      eleve.planActions.push({ id: 'act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7), date: Date.now(), type, note });
+      afficherFicheCompleteEleve(eleve.id);
+    }
+
+    function supprimerActionEleve(idEleve, idAction) {
+      const eleve = mapElevesIndexById.get(idEleve);
+      if (!eleve || !eleve.planActions) return;
+      if (!confirm('Supprimer cette action ?')) return;
+      eleve.planActions = eleve.planActions.filter(a => a.id !== idAction);
+      afficherFicheCompleteEleve(eleve.id);
+    }
+
+    // ============================================================
+    // V2 : IMPRESSION / EXPORT PDF (via window.print)
+    // ============================================================
+
+    function imprimerContenu(titre, htmlContenu) {
+      const zone = document.getElementById('zoneImpression');
+      zone.innerHTML = `
+        <div style="border-bottom:2px solid #2563eb; padding-bottom:12px; margin-bottom:16px;">
+          <h1 style="font-size:1.4rem;">Retentio — ${titre}</h1>
+          <p style="font-size:0.8rem; color:#64748b;">Document édité le ${formaterDate(Date.now())} — Année scolaire ${anneeScolaireSelectionnee} — Usage interne, données confidentielles (mineur)</p>
+        </div>
+        ${htmlContenu}
+      `;
+      window.print();
+    }
+
+    function imprimerFicheActuelle() {
+      const container = document.getElementById('containerFicheEleve');
+      const nomTitre = document.getElementById('inputRechercheNom').value || 'Fiche élève';
+      imprimerContenu(`Fiche élève — ${nomTitre}`, container.innerHTML);
+    }
+
+    function imprimerVueAnalyse() {
+      const content = document.getElementById('modalAnalyseContent').innerHTML;
+      const titre = document.getElementById('modalAnalyseTitle').textContent;
+      imprimerContenu(titre, content);
     }
   </script>
 </body>
